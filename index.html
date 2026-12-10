@@ -492,96 +492,75 @@
                 flex-shrink: 0 !important;
             }
 
-            /* Mobile Grade Mode: 4 datas por linha com dia da semana em cada card, sem scroll horizontal */
+            /* Mobile Grade Mode: grade semanal completa (SEG–DOM) ajustada à tela, sem scroll horizontal */
             #current-scale-view:not(.mobile-list-mode) #mobile-grade-month-legend:not(.is-empty) {
                 display: flex !important;
             }
             #current-scale-view:not(.mobile-list-mode) .calendar-scroll {
-                overflow: visible !important;
-                border: none !important;
-                box-shadow: none !important;
-                background: transparent !important;
-                border-radius: 0 !important;
+                overflow-x: hidden !important;
+                border: 1px solid #cbd5e1 !important;
+                border-radius: 0.75rem !important;
+                background: #ffffff !important;
             }
             #current-scale-view:not(.mobile-list-mode) .calendar-table {
                 min-width: 0 !important;
-                display: block !important;
                 width: 100% !important;
+                table-layout: fixed !important;
             }
-            #current-scale-view:not(.mobile-list-mode) .calendar-table thead {
-                display: none !important;
-            }
-            #current-scale-view:not(.mobile-list-mode) #calendar-body {
-                display: grid !important;
-                grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-                gap: 6px !important;
-                background: transparent !important;
-            }
-            #current-scale-view:not(.mobile-list-mode) #calendar-body tr {
-                display: contents !important;
-            }
-            #current-scale-view:not(.mobile-list-mode) #calendar-body td.calendar-filler-cell,
+            #current-scale-view:not(.mobile-list-mode) .calendar-table thead th:first-child,
             #current-scale-view:not(.mobile-list-mode) #calendar-body td.calendar-month-cell {
                 display: none !important;
             }
+            #current-scale-view:not(.mobile-list-mode) .calendar-table thead th {
+                padding: 0.45rem 1px !important;
+                font-size: 9.5px !important;
+                font-weight: 800 !important;
+                letter-spacing: 0.03em !important;
+            }
+            #current-scale-view:not(.mobile-list-mode) .calendar-table thead th:nth-child(7),
+            #current-scale-view:not(.mobile-list-mode) .calendar-table thead th:nth-child(8) {
+                color: #cbd5e1 !important;
+            }
             #current-scale-view:not(.mobile-list-mode) #calendar-body td.calendar-day-cell {
-                display: flex !important;
-                flex-direction: column !important;
-                width: 100% !important;
-                min-width: 0 !important;
-                min-height: 0 !important;
-                padding: 4px !important;
-                border: 1px solid #cbd5e1 !important;
-                border-radius: 0.5rem !important;
+                padding: 2px 1px !important;
+                min-height: 4.3rem !important;
+                border: 1px solid #e2e8f0 !important;
                 background: #ffffff !important;
-                box-sizing: border-box !important;
+            }
+            #current-scale-view:not(.mobile-list-mode) #calendar-body td.calendar-filler-cell {
+                background: #f8fafc !important;
             }
             #current-scale-view:not(.mobile-list-mode) #calendar-body td.calendar-day-cell[data-weekend="1"] {
-                background: #f8fafc !important;
-                border-color: #94a3b8 !important;
+                background: #f1f5f9 !important;
             }
             #current-scale-view:not(.mobile-list-mode) #calendar-body td.calendar-day-cell > div:first-child {
-                margin-bottom: 4px !important;
+                margin-bottom: 2px !important;
             }
             #current-scale-view:not(.mobile-list-mode) .date-label {
-                padding: 3px 4px !important;
-                border-radius: 0.375rem !important;
+                padding: 2px 1px !important;
+                border-radius: 3px !important;
                 box-shadow: none !important;
             }
-            #current-scale-view:not(.mobile-list-mode) .date-label-group {
-                display: flex !important;
-                align-items: center !important;
-                justify-content: space-between !important;
-                gap: 2px !important;
-                width: 100% !important;
-                min-width: 0 !important;
-            }
             #current-scale-view:not(.mobile-list-mode) .date-label-text {
-                font-size: 10px !important;
+                font-size: 9.5px !important;
+                font-weight: 800 !important;
                 line-height: 1.15 !important;
                 letter-spacing: -0.02em;
             }
-            #current-scale-view:not(.mobile-list-mode) .mobile-weekday {
-                display: inline !important;
-                font-size: 8.5px !important;
-                font-weight: 700 !important;
-                letter-spacing: 0 !important;
-                opacity: 0.9;
-            }
             #current-scale-view:not(.mobile-list-mode) .date-label--with-team {
-                gap: 3px !important;
+                gap: 2px !important;
             }
             #current-scale-view:not(.mobile-list-mode) .date-label--with-team .team-select-input--full {
-                font-size: 9px !important;
-                line-height: 1.15 !important;
-                min-height: 1.35rem !important;
-                padding: 1px 2px !important;
-                letter-spacing: 0;
+                font-size: 7.5px !important;
+                line-height: 1.1 !important;
+                min-height: 1.15rem !important;
+                padding: 1px 0 !important;
+                letter-spacing: -0.02em;
+                border-color: rgba(255, 255, 255, 0.35) !important;
             }
             #current-scale-view:not(.mobile-list-mode) .agent-selects-container {
                 padding: 0 !important;
-                gap: 3px !important;
-                width: 100% !important;
+                gap: 2px !important;
             }
             #current-scale-view:not(.mobile-list-mode) .agent-selects-container > * {
                 margin-top: 0 !important;
@@ -590,54 +569,54 @@
                 width: 100% !important;
                 max-width: 100% !important;
                 min-width: 0 !important;
-                min-height: 32px !important;
-                font-size: clamp(8.5px, 2.55vw, 11px) !important;
+                min-height: 26px !important;
+                background-color: #f8fafc !important;
+                border: 1px solid #e2e8f0 !important;
+                color: #0f172a !important;
+                font-size: clamp(7.2px, 2.1vw, 9.5px) !important;
                 font-weight: 800 !important;
-                letter-spacing: -0.02em;
-                padding: 3px 2px !important;
-                border-radius: 5px !important;
+                letter-spacing: -0.04em;
+                padding: 3px 1px !important;
+                border-radius: 4px !important;
                 line-height: 1.15 !important;
+            }
+            #current-scale-view:not(.mobile-list-mode) td.calendar-day-cell[data-weekend="1"] .agent-name-input {
+                background-color: #ffffff !important;
+                border-color: #cbd5e1 !important;
+            }
+            #current-scale-view:not(.mobile-list-mode) .agent-name-input.is-scale-placeholder {
+                background-color: transparent !important;
+                border-style: dashed !important;
+                opacity: 0.35 !important;
             }
             #current-scale-view:not(.mobile-list-mode) .viagem-empty-slot {
-                min-height: 5rem !important;
-                height: 100% !important;
-                flex-direction: column !important;
-                gap: 4px !important;
-                padding: 6px 4px !important;
-                margin: 0 !important;
+                min-height: 3.6rem !important;
+                margin: 1px !important;
                 border-width: 1px !important;
-                border-radius: 0.375rem !important;
-            }
-            #current-scale-view:not(.mobile-list-mode) .mobile-empty-date {
-                display: inline !important;
-                font-size: 9.5px !important;
-                line-height: 1.15 !important;
-                text-align: center;
+                border-radius: 4px !important;
             }
             #current-scale-view:not(.mobile-list-mode) .viagem-slot-action--add {
-                width: 1.75rem !important;
-                height: 1.75rem !important;
+                width: 1.5rem !important;
+                height: 1.5rem !important;
             }
             #current-scale-view:not(.mobile-list-mode) .viagem-day-cell--filled .date-label {
                 justify-content: space-between !important;
-                padding: 3px 4px !important;
-                gap: 2px !important;
-            }
-            #current-scale-view:not(.mobile-list-mode) .viagem-day-cell--filled .date-label-group {
-                flex: 1 !important;
-                min-width: 0 !important;
+                padding: 2px !important;
+                gap: 1px !important;
             }
             #current-scale-view:not(.mobile-list-mode) .viagem-date-text {
-                font-size: 9.5px !important;
+                font-size: 8px !important;
                 padding-right: 0 !important;
-                letter-spacing: -0.02em;
+                letter-spacing: -0.03em;
+                flex: 1;
+                min-width: 0;
             }
             #current-scale-view:not(.mobile-list-mode) .viagem-slot-action--remove {
                 position: static !important;
                 transform: none !important;
-                width: 1rem !important;
-                height: 1rem !important;
-                font-size: 0.75rem !important;
+                width: 0.9rem !important;
+                height: 0.9rem !important;
+                font-size: 0.65rem !important;
                 flex-shrink: 0 !important;
             }
         }
@@ -3452,7 +3431,7 @@
                     const name = (cell.textContent || '').trim();
                     return `<span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm ${colorClass} shrink-0" aria-hidden="true"></span><span>${name}</span></span>`;
                 });
-                legendEl.innerHTML = `<div class="flex flex-wrap items-center gap-x-4 gap-y-1">${items.join('')}</div><span class="text-[10px] font-medium text-slate-400 shrink-0">4 por linha</span>`;
+                legendEl.innerHTML = `<div class="flex flex-wrap items-center gap-x-4 gap-y-1">${items.join('')}</div><span class="text-[10px] font-medium text-slate-400 shrink-0">SEG – DOM</span>`;
                 legendEl.classList.remove('is-empty');
             };
 
