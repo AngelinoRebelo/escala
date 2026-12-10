@@ -801,12 +801,12 @@
                 overflow: visible !important;
                 line-height: 1.2 !important;
             }
-            /* Faixa da data: indigo-500 / blue-500 como no calendário */
+            /* Faixa da data: indigo-600 / teal-600 para alto contraste entre os dois meses */
             .print-date-label--indigo {
-                background: #6366f1 !important;
+                background: #4f46e5 !important;
             }
             .print-date-label--blue {
-                background: #3b82f6 !important;
+                background: #0d9488 !important;
             }
             .print-date-label span {
                 color: rgba(255, 255, 255, 0.95) !important;
@@ -829,10 +829,10 @@
                 border: 1px solid #cbd5e1 !important;
             }
             .print-month-cell--indigo {
-                background: #6366f1 !important;
+                background: #4f46e5 !important;
             }
             .print-month-cell--blue {
-                background: #3b82f6 !important;
+                background: #0d9488 !important;
             }
 
             /* Sábado/Domingo: bg-slate-50 */
@@ -1369,7 +1369,7 @@
         }
 
         function printToneSuffix(element) {
-            return element?.classList.contains('bg-indigo-500') ? '--indigo' : '--blue';
+            return element?.classList.contains('bg-indigo-600') ? '--indigo' : '--blue';
         }
 
         let db, auth;
@@ -3321,7 +3321,7 @@
             const renderViagemFilledCell = (cell, day, startDate, dayIndex) => {
                 const dateString = formatISODate(day);
                 const isFirstMonth = day.getMonth() === startDate.getMonth();
-                const dateColorClass = isFirstMonth ? 'bg-indigo-500 text-white' : 'bg-blue-500 text-white';
+                const dateColorClass = isFirstMonth ? 'bg-indigo-600 text-white' : 'bg-teal-600 text-white';
                 cell.className += ' viagem-day-cell viagem-day-cell--filled';
                 cell.dataset.slotDate = dateString;
                 cell.dataset.weekday = WEEKDAY_SHORT[dayIndex];
@@ -3365,7 +3365,7 @@
                 if (!firstDayOfWeek || renderedMonths.includes(firstDayOfWeek.getMonth())) return;
                 const monthKey = firstDayOfWeek.getMonth();
                 const monthName = new Date(firstDayOfWeek.getFullYear(), monthKey).toLocaleString('pt-BR', { month: 'long' }).toUpperCase();
-                const colorClass = monthKey === startDate.getMonth() ? 'bg-indigo-500' : 'bg-blue-500';
+                const colorClass = monthKey === startDate.getMonth() ? 'bg-indigo-600' : 'bg-teal-600';
                 const monthCell = document.createElement('td');
                 monthCell.className = `calendar-month-cell font-bold text-xs sm:text-sm text-white p-1 sm:p-2 ${colorClass}`;
                 monthCell.style.width = '50px';
@@ -3427,7 +3427,7 @@
                     return;
                 }
                 const items = [...monthCells].map((cell) => {
-                    const colorClass = cell.classList.contains('bg-indigo-500') ? 'bg-indigo-500' : 'bg-blue-500';
+                    const colorClass = cell.classList.contains('bg-indigo-600') ? 'bg-indigo-600' : 'bg-teal-600';
                     const name = (cell.textContent || '').trim();
                     return `<span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm ${colorClass} shrink-0" aria-hidden="true"></span><span>${name}</span></span>`;
                 });
@@ -3503,7 +3503,7 @@
                     if (firstDayOfWeek && !renderedMonths.includes(firstDayOfWeek.getMonth())) {
                         const monthKey = firstDayOfWeek.getMonth();
                         const monthName = new Date(firstDayOfWeek.getFullYear(), monthKey).toLocaleString('pt-BR', { month: 'long' }).toUpperCase();
-                        const colorClass = monthKey === startDate.getMonth() ? 'bg-indigo-500' : 'bg-blue-500';
+                        const colorClass = monthKey === startDate.getMonth() ? 'bg-indigo-600' : 'bg-teal-600';
                         
                         const monthCell = document.createElement('td');
                         monthCell.className = `calendar-month-cell font-bold text-xs sm:text-sm text-white p-1 sm:p-2 ${colorClass}`;
@@ -3526,7 +3526,7 @@
                             const monthShort = day.toLocaleString('pt-BR', { month: 'short' }).replace('.', '').toUpperCase();
                             
                             const isFirstMonth = day.getMonth() === startDate.getMonth();
-                            const dateColorClass = isFirstMonth ? 'bg-indigo-500 text-white' : 'bg-blue-500 text-white';
+                            const dateColorClass = isFirstMonth ? 'bg-indigo-600 text-white' : 'bg-teal-600 text-white';
 
                             cell.dataset.weekday = WEEKDAY_SHORT[dayIndex];
                             cell.dataset.weekend = dayIndex >= 5 ? '1' : '0';
