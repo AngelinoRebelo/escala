@@ -97,6 +97,11 @@
             padding: 4px 8px;
             margin: 0;
             width: 100%;
+            max-width: 100%;
+            box-sizing: border-box;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
             font-family: inherit;
             font-size: 0.85rem;
             font-weight: 900;
@@ -484,6 +489,106 @@
                 transform: none !important;
                 width: 2rem !important;
                 height: 2rem !important;
+                flex-shrink: 0 !important;
+            }
+
+            /* Mobile Grade Mode: encaixa todas as 7 colunas na largura da tela sem scroll horizontal */
+            #current-scale-view:not(.mobile-list-mode) #mobile-grade-month-legend:not(.is-empty) {
+                display: flex !important;
+            }
+            #current-scale-view:not(.mobile-list-mode) .calendar-scroll {
+                overflow-x: hidden !important;
+                border-radius: 0.75rem !important;
+            }
+            #current-scale-view:not(.mobile-list-mode) .calendar-table {
+                min-width: 0 !important;
+                width: 100% !important;
+                table-layout: fixed !important;
+            }
+            #current-scale-view:not(.mobile-list-mode) .calendar-table thead th:first-child,
+            #current-scale-view:not(.mobile-list-mode) #calendar-body td.calendar-month-cell {
+                display: none !important;
+            }
+            #current-scale-view:not(.mobile-list-mode) .calendar-table thead th {
+                padding: 0.4rem 1px !important;
+                font-size: 9px !important;
+                letter-spacing: 0.02em !important;
+            }
+            #current-scale-view:not(.mobile-list-mode) #calendar-body td.calendar-day-cell {
+                padding: 2px 1px !important;
+                min-height: 4.35rem !important;
+                border-width: 1px !important;
+            }
+            #current-scale-view:not(.mobile-list-mode) #calendar-body td.calendar-day-cell > div:first-child {
+                margin-bottom: 2px !important;
+            }
+            #current-scale-view:not(.mobile-list-mode) .date-label {
+                padding: 2px 1px !important;
+                border-radius: 4px !important;
+                box-shadow: none !important;
+            }
+            #current-scale-view:not(.mobile-list-mode) .date-label-text {
+                font-size: 9px !important;
+                line-height: 1.15 !important;
+                letter-spacing: -0.02em;
+            }
+            #current-scale-view:not(.mobile-list-mode) .date-label--with-team {
+                gap: 2px !important;
+            }
+            #current-scale-view:not(.mobile-list-mode) .date-label--with-team .team-select-input--full {
+                font-size: 7.5px !important;
+                line-height: 1.1 !important;
+                min-height: 1.1rem !important;
+                padding: 1px 0 !important;
+                letter-spacing: -0.02em;
+            }
+            #current-scale-view:not(.mobile-list-mode) .agent-selects-container {
+                padding: 0 1px !important;
+                gap: 2px !important;
+            }
+            #current-scale-view:not(.mobile-list-mode) .agent-selects-container > * {
+                margin-top: 0 !important;
+            }
+            #current-scale-view:not(.mobile-list-mode) .agent-name-input {
+                width: 100% !important;
+                max-width: 100% !important;
+                min-width: 0 !important;
+                min-height: 28px !important;
+                font-size: clamp(7px, 2.05vw, 9.5px) !important;
+                font-weight: 800 !important;
+                letter-spacing: -0.03em;
+                padding: 2px 1px !important;
+                border-radius: 4px !important;
+                line-height: 1.15 !important;
+            }
+            #current-scale-view:not(.mobile-list-mode) .viagem-empty-slot {
+                min-height: 3.5rem !important;
+                margin: 1px !important;
+                border-width: 1px !important;
+                border-radius: 4px !important;
+            }
+            #current-scale-view:not(.mobile-list-mode) .viagem-slot-action--add {
+                width: 1.5rem !important;
+                height: 1.5rem !important;
+            }
+            #current-scale-view:not(.mobile-list-mode) .viagem-day-cell--filled .date-label {
+                justify-content: space-between !important;
+                padding: 2px !important;
+                gap: 1px !important;
+            }
+            #current-scale-view:not(.mobile-list-mode) .viagem-date-text {
+                font-size: 8px !important;
+                padding-right: 0 !important;
+                letter-spacing: -0.03em;
+                flex: 1;
+                min-width: 0;
+            }
+            #current-scale-view:not(.mobile-list-mode) .viagem-slot-action--remove {
+                position: static !important;
+                transform: none !important;
+                width: 0.95rem !important;
+                height: 0.95rem !important;
+                font-size: 0.7rem !important;
                 flex-shrink: 0 !important;
             }
         }
@@ -1009,18 +1114,19 @@
             <div id="print-layout-container" class="flex flex-col lg:flex-row w-full gap-4 sm:gap-6 items-start">
                 <!-- Calendário -->
                 <div class="w-full lg:flex-1 min-w-0">
+                    <div id="mobile-grade-month-legend" class="hidden is-empty items-center justify-between gap-3 mb-2 px-1 text-[11px] font-semibold text-slate-600"></div>
                     <div class="calendar-scroll table-container overflow-x-auto border border-slate-200 rounded-xl bg-white min-w-0">
-                        <table class="calendar-table w-full border-collapse text-center table-fixed min-w-[720px] sm:min-w-[860px]">
+                        <table class="calendar-table w-full border-collapse text-center table-fixed md:min-w-[820px]">
                             <thead>
-                                <tr class="bg-slate-900 text-white uppercase tracking-wider text-[0.65rem] leading-tight sm:text-xs">
-                                    <th class="p-2 sm:p-3 font-bold" style="width: 48px;">Mês</th>
-                                    <th class="p-1.5 sm:p-3 font-bold"><span class="sm:hidden">SEG</span><span class="hidden sm:inline">SEGUNDA</span></th>
-                                    <th class="p-1.5 sm:p-3 font-bold"><span class="sm:hidden">TER</span><span class="hidden sm:inline">TERÇA</span></th>
-                                    <th class="p-1.5 sm:p-3 font-bold"><span class="sm:hidden">QUA</span><span class="hidden sm:inline">QUARTA</span></th>
-                                    <th class="p-1.5 sm:p-3 font-bold"><span class="sm:hidden">QUI</span><span class="hidden sm:inline">QUINTA</span></th>
-                                    <th class="p-1.5 sm:p-3 font-bold"><span class="sm:hidden">SEX</span><span class="hidden sm:inline">SEXTA</span></th>
-                                    <th class="p-1.5 sm:p-3 font-bold"><span class="sm:hidden">SÁB</span><span class="hidden sm:inline">SÁBADO</span></th>
-                                    <th class="p-1.5 sm:p-3 font-bold"><span class="sm:hidden">DOM</span><span class="hidden sm:inline">DOMINGO</span></th>
+                                <tr class="bg-slate-900 text-white uppercase tracking-wider text-[0.65rem] leading-tight md:text-xs">
+                                    <th class="p-2 md:p-3 font-bold" style="width: 48px;">Mês</th>
+                                    <th class="p-1.5 md:p-3 font-bold"><span class="md:hidden">SEG</span><span class="hidden md:inline">SEGUNDA</span></th>
+                                    <th class="p-1.5 md:p-3 font-bold"><span class="md:hidden">TER</span><span class="hidden md:inline">TERÇA</span></th>
+                                    <th class="p-1.5 md:p-3 font-bold"><span class="md:hidden">QUA</span><span class="hidden md:inline">QUARTA</span></th>
+                                    <th class="p-1.5 md:p-3 font-bold"><span class="md:hidden">QUI</span><span class="hidden md:inline">QUINTA</span></th>
+                                    <th class="p-1.5 md:p-3 font-bold"><span class="md:hidden">SEX</span><span class="hidden md:inline">SEXTA</span></th>
+                                    <th class="p-1.5 md:p-3 font-bold"><span class="md:hidden">SÁB</span><span class="hidden md:inline">SÁBADO</span></th>
+                                    <th class="p-1.5 md:p-3 font-bold"><span class="md:hidden">DOM</span><span class="hidden md:inline">DOMINGO</span></th>
                                 </tr>
                             </thead>
                             <tbody id="calendar-body" class="bg-white"></tbody>
@@ -2608,7 +2714,7 @@
             
             const adjustSelectWidth = (selectElement) => {
                 if (!selectElement || !selectElement.options) return;
-                if (!selectElement.value) {
+                if (!selectElement.value || window.innerWidth < 768) {
                     selectElement.style.width = '100%';
                     return;
                 }
@@ -3280,6 +3386,25 @@
                     });
                     calendarBody.appendChild(row);
                 });
+                updateMobileGradeMonthLegend();
+            };
+
+            const updateMobileGradeMonthLegend = () => {
+                const legendEl = document.getElementById('mobile-grade-month-legend');
+                if (!legendEl) return;
+                const monthCells = calendarBody.querySelectorAll('td.calendar-month-cell');
+                if (!monthCells.length) {
+                    legendEl.innerHTML = '';
+                    legendEl.classList.add('is-empty');
+                    return;
+                }
+                const items = [...monthCells].map((cell) => {
+                    const colorClass = cell.classList.contains('bg-indigo-500') ? 'bg-indigo-500' : 'bg-blue-500';
+                    const name = (cell.textContent || '').trim();
+                    return `<span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm ${colorClass} shrink-0" aria-hidden="true"></span><span>${name}</span></span>`;
+                });
+                legendEl.innerHTML = `<div class="flex flex-wrap items-center gap-x-4 gap-y-1">${items.join('')}</div><span class="text-[10px] font-medium text-slate-400 shrink-0">7 dias</span>`;
+                legendEl.classList.remove('is-empty');
             };
 
             const generateCalendar = (year, month, scheduleType) => {
@@ -3423,6 +3548,7 @@
                     });
                     calendarBody.appendChild(row);
                 });
+                updateMobileGradeMonthLegend();
                 
                 if (auth && auth.currentUser) {
                     loadScheduleData(year, month, scheduleType);
