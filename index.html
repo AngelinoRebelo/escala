@@ -327,7 +327,6 @@
             color: #4f46e5;
         }
 
-        #login-modal,
         #delete-scale-modal,
         #backup-restore-modal,
         #utilities-modal,
@@ -647,7 +646,7 @@
             }
 
             /* 1. Oculta os elementos principais da UI do layout */
-            #app-topbar, #mobile-bottom-nav, main, #login-modal, #delete-scale-modal, #backup-restore-modal, #utilities-modal {
+            #app-topbar, #mobile-bottom-nav, main, #delete-scale-modal, #backup-restore-modal, #utilities-modal {
                 display: none !important;
             }
 
@@ -1034,28 +1033,6 @@
         </div>
     </div>
 
-    <!-- Modal de Login -->
-    <div id="login-modal" class="fixed inset-0 z-50 flex items-end sm:items-center justify-center hidden p-0 sm:p-4">
-        <div class="bg-white rounded-t-2xl sm:rounded-2xl shadow-xl p-6 sm:p-8 w-full max-w-sm max-h-[min(90dvh,100vh)] overflow-y-auto overscroll-contain">
-            <div class="w-10 h-1 bg-slate-300 rounded-full mx-auto mb-4 sm:hidden"></div>
-            <h2 class="text-xl font-bold text-slate-900 mb-1 text-center">Acesso Restrito</h2>
-            <p class="text-xs text-slate-500 text-center mb-6">Entre para editar e salvar alterações nas escalas.</p>
-            <form id="login-form">
-                <div class="mb-4">
-                    <label for="username" class="block text-sm font-medium text-slate-700">Usuário (Email)</label>
-                    <input type="email" id="username" autocomplete="email" class="mt-1 block w-full min-h-[44px] px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" required>
-                </div>
-                <div class="mb-5">
-                    <label for="password" class="block text-sm font-medium text-slate-700">Senha</label>
-                    <input type="password" id="password" autocomplete="current-password" class="mt-1 block w-full min-h-[44px] px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" required>
-                </div>
-                <p id="login-error" class="text-red-600 text-sm text-center mb-4 hidden">Usuário ou senha inválidos.</p>
-                <div class="flex gap-2">
-                    <button type="button" id="login-cancel-btn" class="flex-1 min-h-[44px] py-2 px-4 rounded-lg font-semibold border border-slate-300 text-slate-700 hover:bg-slate-50 text-sm">Cancelar</button>
-                    <button type="submit" class="flex-1 min-h-[44px] bg-indigo-600 text-white py-2 px-4 rounded-lg font-semibold hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 text-sm">Entrar</button>
-                </div>
-            </form>
-        </div>
     </div>
 
     <!-- Modal de exclusão de escala -->
@@ -1177,7 +1154,6 @@
             <div class="flex items-center gap-2 shrink-0">
                 <span id="topbar-user-name" class="hidden lg:inline text-xs font-medium text-slate-500 truncate max-w-[140px]"></span>
                 <button type="button" id="open-admin-btn" class="hidden inline-flex min-h-[40px] md:min-h-[38px] items-center justify-center px-3 py-1.5 bg-slate-100 border border-slate-300 text-slate-800 text-xs sm:text-sm font-semibold rounded-lg hover:bg-slate-200 transition-colors whitespace-nowrap shrink-0 touch-manipulation">Admin</button>
-                <button type="button" id="login-button" class="hidden inline-flex min-h-[40px] md:min-h-[38px] items-center justify-center px-4 py-1.5 bg-slate-900 text-white text-xs sm:text-sm font-semibold rounded-lg hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 touch-manipulation">Entrar</button>
                 <button type="button" id="save-button" class="hidden inline-flex min-h-[40px] md:min-h-[38px] items-center justify-center px-4 py-1.5 bg-indigo-600 text-white text-xs sm:text-sm font-semibold rounded-lg hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors whitespace-nowrap shrink-0 touch-manipulation">Salvar Escala</button>
                 <button type="button" id="logout-button" class="inline-flex min-h-[40px] md:min-h-[38px] items-center justify-center px-3 py-1.5 bg-red-50 border border-red-200 text-red-700 text-xs sm:text-sm font-semibold rounded-lg hover:bg-red-100 transition-colors whitespace-nowrap shrink-0 touch-manipulation">Sair</button>
             </div>
@@ -1429,8 +1405,6 @@
         import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, signOut, EmailAuthProvider, reauthenticateWithCredential } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, doc, setDoc, getDoc, deleteDoc, collection, getDocs, setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
         
-        // Importando a LibSQL (Turso) para Web
-        import { createClient } from "https://esm.sh/@libsql/client@0.14.0/web";
 
         /** Ative true apenas para depuração local (auth, impressão, etc.). */
         const DEBUG = false;
@@ -1438,7 +1412,7 @@
             if (DEBUG) console.log(...args);
         };
 
-        const FILE_UPLOAD_MAX_BYTES = 5 * 1024 * 1024;
+        const FILE_UPLOAD_MAX_BYTES = 3 * 1024 * 1024;
         const LEGACY_SAVED_TITLE_VIAGEM = 'ESCALA EXTRAORDINÁRIA - VIAGEM';
         const SAVED_DEFAULT_TITLES = new Set([
             'ESCALA ORDINÁRIA',
@@ -1516,7 +1490,6 @@
         let readyCallback = null;
 
         const SHORT_EMAIL_DOMAIN = 'escala.app';
-        const VALID_ROLES = new Set(['viewer', 'editor', 'admin']);
 
         const normalizeText = (value) =>
             String(value || '')
@@ -1539,243 +1512,76 @@
             return slug ? `${slug}@${SHORT_EMAIL_DOMAIN}` : '';
         };
 
-        const matchesIdentifierClient = (user, rawIdentifier) => {
-            const trimmed = String(rawIdentifier || '').trim().toLowerCase();
-            const norm = normalizeText(rawIdentifier);
-            const slug = toUsernameSlug(rawIdentifier);
-            if (!trimmed && !norm) return false;
-            return (
-                user.email === trimmed ||
-                user.normalizedName === norm ||
-                user.username === slug ||
-                (slug && user.email === `${slug}@${SHORT_EMAIL_DOMAIN}`)
-            );
+        // --- Acesso ao banco (Turso) via servidor ---
+        // O token do Turso fica só nas variáveis da Vercel; o navegador usa /api/* com o login do Firebase.
+        const apiRequest = async (path, { method = 'GET', body, auth: needsAuth = true } = {}) => {
+            const headers = {};
+            if (body !== undefined) headers['Content-Type'] = 'application/json';
+            if (needsAuth) {
+                if (!auth?.currentUser) throw new Error('Faça login novamente.');
+                headers.Authorization = `Bearer ${await auth.currentUser.getIdToken()}`;
+            }
+            const res = await fetch(path, {
+                method,
+                headers,
+                body: body !== undefined ? JSON.stringify(body) : undefined
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+                const err = new Error(data.error || `Erro ${res.status} no servidor.`);
+                err.status = res.status;
+                throw err;
+            }
+            return data;
         };
-        
-        // --- Configuração Turso ---
-        const tursoUrl = "https://escala-trabalho-machaddoo.aws-us-west-2.turso.io";
-        const tursoAuthToken = "eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJhIjoicnciLCJpYXQiOjE3NjU5NzU5NzEsImlkIjoiODM4MjIxYTQtMDcxNi00Y2I4LTk2NzYtY2NlOGE3NDlmMzJmIiwicmlkIjoiNGRhMTY3NTUtYmM3ZC00ZjgyLThkNGMtNjM0MTEyOGQxZmEyIn0._PgLm_Yc-4m_iahcW7pa74VJLIvifgh0kJWbjjPvu8F5mZQRKbTaeWsr2st3SVXa7Z60IDx0nZKMMXKlzbroCw";
-        
-        let tursoClient = null;
-        let tursoInitPromise = null;
-
-        // --- Lógica Turso ---
-        const initTurso = () => {
-            if (tursoInitPromise) return tursoInitPromise;
-            tursoInitPromise = (async () => {
-                try {
-                    tursoClient = createClient({
-                        url: tursoUrl,
-                        authToken: tursoAuthToken,
-                    });
-                    
-                    // Cria a tabela de arquivos se não existir
-                    await tursoClient.execute(`
-                        CREATE TABLE IF NOT EXISTS scale_files (
-                            id INTEGER PRIMARY KEY AUTOINCREMENT,
-                            filename TEXT,
-                            content TEXT,
-                            mime_type TEXT,
-                            created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-                        )
-                    `);
-                    // Backup completo das escalas (JSON de todos os períodos do Firestore)
-                    await tursoClient.execute(`
-                        CREATE TABLE IF NOT EXISTS schedule_backups (
-                            id INTEGER PRIMARY KEY AUTOINCREMENT,
-                            label TEXT,
-                            payload TEXT NOT NULL,
-                            period_count INTEGER DEFAULT 0,
-                            created_by TEXT,
-                            created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-                        )
-                    `);
-                    // Histórico automático: cópia de cada escala ANTES de ser sobrescrita/excluída
-                    await tursoClient.execute(`
-                        CREATE TABLE IF NOT EXISTS schedule_doc_history (
-                            id INTEGER PRIMARY KEY AUTOINCREMENT,
-                            doc_id TEXT NOT NULL,
-                            reason TEXT,
-                            payload TEXT NOT NULL,
-                            created_by TEXT,
-                            created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-                        )
-                    `);
-                    // Usuários pré-cadastrados pelo administrador
-                    await tursoClient.execute(`
-                        CREATE TABLE IF NOT EXISTS authorized_users (
-                            id INTEGER PRIMARY KEY AUTOINCREMENT,
-                            display_name TEXT NOT NULL,
-                            normalized_name TEXT NOT NULL,
-                            email TEXT NOT NULL UNIQUE,
-                            username TEXT NOT NULL,
-                            role TEXT NOT NULL DEFAULT 'viewer',
-                            active INTEGER NOT NULL DEFAULT 1,
-                            registered INTEGER NOT NULL DEFAULT 0,
-                            firebase_uid TEXT,
-                            created_by TEXT,
-                            created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-                            registered_at DATETIME
-                        )
-                    `);
-                    debugLog('Turso: conectado e tabelas verificadas.');
-                } catch (error) {
-                    console.error("Erro ao inicializar Turso:", error);
-                }
-            })();
-            return tursoInitPromise;
-        };
-
-        const mapDbUserRowClient = (row) => ({
-            id: Number(row.id),
-            displayName: String(row.display_name || ''),
-            normalizedName: String(row.normalized_name || ''),
-            email: String(row.email || '').toLowerCase(),
-            username: String(row.username || ''),
-            role: VALID_ROLES.has(row.role) ? row.role : 'viewer',
-            active: Number(row.active) === 1,
-            registered: Number(row.registered) === 1,
-            firebaseUid: row.firebase_uid || null,
-            createdBy: row.created_by || null,
-            createdAt: row.created_at || null,
-            registeredAt: row.registered_at || null,
-            source: 'database'
-        });
 
         const resolveRegistrationAccess = async (identifier) => {
-            await initTurso();
             try {
-                const res = await fetch('/api/auth/check-registration', {
+                return await apiRequest('/api/auth/check-registration', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ identifier })
+                    body: { identifier },
+                    auth: false
                 });
-                if (res.ok) {
-                    const data = await res.json();
-                    if (data.found || data.serverDbEnabled) {
-                        return data;
-                    }
-                }
-            } catch (_) {
-                // Fallback abaixo caso /api não esteja disponível
+            } catch (error) {
+                if (error.status === 429) throw error;
+                console.error('Erro ao verificar pré-cadastro:', error);
+                const trimmed = String(identifier || '').trim().toLowerCase();
+                const slug = toUsernameSlug(identifier);
+                return {
+                    found: false,
+                    allowed: false,
+                    blocked: false,
+                    registered: false,
+                    email: trimmed.includes('@') ? trimmed : (slug ? `${slug}@${SHORT_EMAIL_DOMAIN}` : ''),
+                    displayName: '',
+                    role: 'viewer',
+                    serverDbEnabled: false
+                };
             }
-
-            if (tursoClient) {
-                try {
-                    const dbRes = await tursoClient.execute('SELECT * FROM authorized_users ORDER BY id DESC');
-                    const rows = dbRes.rows.map(mapDbUserRowClient);
-                    const match = rows.find((u) => matchesIdentifierClient(u, identifier));
-                    if (match) {
-                        return {
-                            found: true,
-                            allowed: match.active,
-                            blocked: !match.active,
-                            registered: match.registered,
-                            email: match.email,
-                            displayName: match.displayName,
-                            role: match.role,
-                            serverDbEnabled: false
-                        };
-                    }
-                } catch (err) {
-                    console.error('Erro ao consultar authorized_users:', err);
-                }
-            }
-
-            const trimmed = String(identifier || '').trim().toLowerCase();
-            const slug = toUsernameSlug(identifier);
-            return {
-                found: false,
-                allowed: false,
-                blocked: false,
-                registered: false,
-                email: trimmed.includes('@') ? trimmed : (slug ? `${slug}@${SHORT_EMAIL_DOMAIN}` : ''),
-                displayName: '',
-                role: 'viewer',
-                serverDbEnabled: false
-            };
         };
 
         const verifyCurrentSessionAuthorization = async (user) => {
-            await initTurso();
-            const idToken = await user.getIdToken();
             const markReg = pendingMarkRegistered;
             pendingMarkRegistered = false;
-
-            let serverData = null;
-            try {
-                const res = await fetch('/api/auth/session', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        Authorization: `Bearer ${idToken}`
-                    },
-                    body: JSON.stringify({ markRegistered: markReg })
-                });
-                if (res.ok) {
-                    serverData = await res.json();
-                    if (serverData.authorized || serverData.serverDbEnabled) {
-                        return serverData;
-                    }
-                }
-            } catch (_) {
-                // Fallback abaixo quando servidor não responder ou DB não estiver no env
+            const data = await apiRequest('/api/auth/session', {
+                method: 'POST',
+                body: { markRegistered: markReg }
+            });
+            if (data.claimsUpdated) {
+                // Perfil gravado no token: renova para o Firestore enxergar a permissão.
+                await user.getIdToken(true);
             }
-
-            if (tursoClient && (!serverData || !serverData.serverDbEnabled)) {
-                try {
-                    const normalizedEmail = String(user.email || '').trim().toLowerCase();
-                    const res = await tursoClient.execute({
-                        sql: 'SELECT * FROM authorized_users WHERE lower(email) = ? LIMIT 1',
-                        args: [normalizedEmail]
-                    });
-                    if (res.rows.length > 0) {
-                        const row = mapDbUserRowClient(res.rows[0]);
-                        if (row.active && (!row.registered || markReg)) {
-                            await tursoClient.execute({
-                                sql: `UPDATE authorized_users
-                                      SET registered = 1,
-                                          firebase_uid = COALESCE(firebase_uid, ?),
-                                          registered_at = COALESCE(registered_at, CURRENT_TIMESTAMP)
-                                      WHERE id = ?`,
-                                args: [user.uid, row.id]
-                            });
-                        }
-                        return {
-                            authorized: row.active,
-                            isAdmin: row.active && row.role === 'admin',
-                            role: row.role,
-                            displayName: row.displayName,
-                            email: row.email,
-                            active: row.active,
-                            serverDbEnabled: false
-                        };
-                    }
-                } catch (err) {
-                    console.error('Erro ao validar usuário no Turso:', err);
-                }
-            }
-
-            return serverData || {
-                authorized: false,
-                isAdmin: false,
-                role: 'viewer',
-                displayName: '',
-                email: String(user.email || '').toLowerCase(),
-                serverDbEnabled: false
-            };
+            return data;
         };
 
         const checkLatestFile = async () => {
-            if (!tursoClient) return;
             const currentFileStatus = document.getElementById('current-file-status');
             const downloadBtn = document.getElementById('turso-download-btn');
-            
+            if (!currentFileStatus || !downloadBtn) return;
+
             try {
-                const result = await tursoClient.execute("SELECT id, filename, created_at FROM scale_files ORDER BY id DESC LIMIT 1");
-                
-                if (result.rows.length > 0) {
-                    const file = result.rows[0];
+                const { file } = await apiRequest('/api/data?action=latest-file');
+                if (file) {
                     currentFileStatus.textContent = 'Disponível: ';
                     const strong = document.createElement('strong');
                     strong.textContent = String(file.filename || '');
@@ -1787,7 +1593,7 @@
                     downloadBtn.classList.add('hidden');
                 }
             } catch (e) {
-                console.error("Erro ao buscar arquivo Turso:", e);
+                console.error("Erro ao buscar arquivo:", e);
                 currentFileStatus.textContent = "Erro ao conectar ao banco de arquivos.";
             }
         };
@@ -1801,15 +1607,14 @@
             const file = fileInput.files[0];
             const uploadBtn = document.getElementById('turso-upload-btn');
             const loading = document.getElementById('turso-loading');
-            
+
             if (!file) {
                 alert("Selecione um arquivo primeiro.");
                 return;
             }
-            
-            // Limite simples de segurança para evitar travar o navegador com strings base64 gigantes
+
             if (file.size > FILE_UPLOAD_MAX_BYTES) {
-                alert("O arquivo é muito grande. O limite recomendado é 5MB.");
+                alert("O arquivo é muito grande. O limite é 3MB.");
                 return;
             }
 
@@ -1819,19 +1624,18 @@
             const reader = new FileReader();
             reader.onload = async function(e) {
                 const base64Content = e.target.result; // Inclui o data:mime;base64,...
-                
+
                 try {
-                    await tursoClient.execute({
-                        sql: "INSERT INTO scale_files (filename, content, mime_type) VALUES (?, ?, ?)",
-                        args: [file.name, base64Content, file.type]
+                    await apiRequest('/api/data', {
+                        method: 'POST',
+                        body: { action: 'upload-file', filename: file.name, content: base64Content, mimeType: file.type }
                     });
-                    
                     alert("Arquivo enviado com sucesso!");
-                    fileInput.value = ""; // Limpa input
-                    checkLatestFile(); // Atualiza UI
+                    fileInput.value = "";
+                    checkLatestFile();
                 } catch (error) {
-                    console.error("Erro no upload Turso:", error);
-                    alert("Erro ao salvar o arquivo no banco de dados.");
+                    console.error("Erro no upload:", error);
+                    alert(error.message || "Erro ao salvar o arquivo no banco de dados.");
                 } finally {
                     loading.classList.add('hidden');
                     uploadBtn.classList.remove('hidden');
@@ -1847,27 +1651,18 @@
             downloadBtn.disabled = true;
 
             try {
-                const result = await tursoClient.execute({
-                    sql: "SELECT content FROM scale_files WHERE id = ?",
-                    args: [id]
-                });
-
-                if (result.rows.length > 0) {
-                    const content = result.rows[0].content;
-                    
-                    // Cria link de download
-                    const link = document.createElement('a');
-                    link.href = content; // content já é um Data URL
-                    link.download = filename;
-                    document.body.appendChild(link);
-                    link.click();
-                    document.body.removeChild(link);
-                } else {
-                    alert("Arquivo não encontrado.");
-                }
+                const { file } = await apiRequest(`/api/data?action=file&id=${encodeURIComponent(id)}`);
+                const content = String(file?.content || '');
+                if (!content.startsWith('data:')) throw new Error('Arquivo inválido.');
+                const link = document.createElement('a');
+                link.href = content; // content já é um Data URL
+                link.download = filename;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
             } catch (e) {
-                console.error("Erro no download Turso:", e);
-                alert("Erro ao baixar o arquivo.");
+                console.error("Erro no download:", e);
+                alert(e.status === 404 ? "Arquivo não encontrado." : "Erro ao baixar o arquivo.");
             } finally {
                 downloadBtn.innerHTML = originalText;
                 downloadBtn.disabled = false;
@@ -1891,19 +1686,12 @@
         const refreshBackupStatus = async () => {
             const statusEl = document.getElementById('backup-status');
             if (!statusEl) return;
-            if (!tursoClient) {
-                statusEl.textContent = 'Aguardando conexão com o banco de backup…';
-                return;
-            }
             try {
-                const result = await tursoClient.execute(
-                    'SELECT id, label, period_count, created_at FROM schedule_backups ORDER BY id DESC LIMIT 1'
-                );
-                if (result.rows.length === 0) {
+                const { backup: row } = await apiRequest('/api/data?action=latest-backup');
+                if (!row) {
                     statusEl.textContent = 'Nenhum backup completo ainda. Use “Fazer Backup” (requer login).';
                     return;
                 }
-                const row = result.rows[0];
                 statusEl.textContent = 'Último backup: ';
                 const strong = document.createElement('strong');
                 strong.textContent = String(row.label || ('#' + row.id));
@@ -1911,7 +1699,7 @@
                 statusEl.appendChild(document.createTextNode(` — ${row.period_count} escalas — ${row.created_at}`));
             } catch (error) {
                 console.error('Erro ao consultar backups:', error);
-                statusEl.textContent = 'Erro ao consultar backups no Turso.';
+                statusEl.textContent = 'Erro ao consultar backups.';
             }
         };
 
@@ -1932,7 +1720,6 @@
         };
 
         const createFullScheduleBackup = async () => {
-            if (!tursoClient) throw new Error('Turso não conectado.');
             if (!auth?.currentUser || auth.currentUser.isAnonymous) {
                 throw new Error('Faça login para criar backup.');
             }
@@ -1950,37 +1737,29 @@
                 createdBy: auth.currentUser.email || auth.currentUser.uid,
                 periods
             });
-            await tursoClient.execute({
-                sql: 'INSERT INTO schedule_backups (label, payload, period_count, created_by) VALUES (?, ?, ?, ?)',
-                args: [label, payload, periods.length, auth.currentUser.email || auth.currentUser.uid]
+            await apiRequest('/api/data', {
+                method: 'POST',
+                body: { action: 'create-backup', label, payload, periodCount: periods.length }
             });
             await refreshBackupStatus();
             return { label, periodCount: periods.length };
         };
 
         const listScheduleBackups = async () => {
-            if (!tursoClient) throw new Error('Turso não conectado.');
-            const result = await tursoClient.execute(
-                'SELECT id, label, period_count, created_by, created_at FROM schedule_backups ORDER BY id DESC LIMIT 30'
-            );
-            return result.rows;
+            const { backups } = await apiRequest('/api/data?action=backups');
+            return Array.isArray(backups) ? backups : [];
         };
 
         const restoreFullScheduleBackup = async (backupId) => {
-            if (!tursoClient) throw new Error('Turso não conectado.');
             if (!db || !appId) throw new Error('Firestore não inicializado.');
             if (!auth?.currentUser || auth.currentUser.isAnonymous) {
                 throw new Error('Faça login para recuperar backup.');
             }
-            const result = await tursoClient.execute({
-                sql: 'SELECT payload FROM schedule_backups WHERE id = ?',
-                args: [backupId]
-            });
-            if (result.rows.length === 0) throw new Error('Backup não encontrado.');
+            const { payload } = await apiRequest(`/api/data?action=backup&id=${encodeURIComponent(backupId)}`);
 
             let parsed;
             try {
-                parsed = JSON.parse(result.rows[0].payload);
+                parsed = JSON.parse(payload);
             } catch (_) {
                 throw new Error('Backup corrompido (JSON inválido).');
             }
@@ -2030,16 +1809,16 @@
         /** Guarda no Turso a versão atual de uma escala antes de alterá-la/excluí-la. Nunca lança erro. */
         const snapshotScheduleDoc = async (docId, data, reason) => {
             try {
-                if (!tursoClient || !data) return;
+                if (!data) return;
                 if (countSchedulePayloadAgents(data.schedule) === 0) return; // nada a preservar
-                await tursoClient.execute({
-                    sql: 'INSERT INTO schedule_doc_history (doc_id, reason, payload, created_by) VALUES (?, ?, ?, ?)',
-                    args: [
+                await apiRequest('/api/data', {
+                    method: 'POST',
+                    body: {
+                        action: 'history',
                         docId,
                         reason,
-                        JSON.stringify({ id: docId, ...serializeBackupValue(data) }),
-                        auth?.currentUser?.email || auth?.currentUser?.uid || ''
-                    ]
+                        payload: JSON.stringify({ id: docId, ...serializeBackupValue(data) })
+                    }
                 });
             } catch (error) {
                 console.warn('Histórico: falha ao guardar versão anterior de', docId, error);
@@ -2067,7 +1846,6 @@
             const locationPart = document.getElementById('location-part');
             const printButton = document.getElementById('print-button');
             const saveButton = document.getElementById('save-button');
-            const loginButton = document.getElementById('login-button');
             const logoutButton = document.getElementById('logout-button');
             const topbarUserName = document.getElementById('topbar-user-name');
             const openAdminBtn = document.getElementById('open-admin-btn');
@@ -2084,7 +1862,6 @@
             const adminVercelPresetValue = document.getElementById('admin-vercel-preset-value');
             const adminCopyPresetBtn = document.getElementById('admin-copy-preset-btn');
             const adminAgentSuggestions = document.getElementById('admin-agent-suggestions');
-            const loginModal = document.getElementById('login-modal');
             const deleteScaleModal = document.getElementById('delete-scale-modal');
             const deleteScaleForm = document.getElementById('delete-scale-form');
             const deleteScaleMessage = document.getElementById('delete-scale-message');
@@ -2092,8 +1869,6 @@
             const deleteScaleError = document.getElementById('delete-scale-error');
             const deleteScaleCancel = document.getElementById('delete-scale-cancel');
             const deleteScaleSubmit = document.getElementById('delete-scale-submit');
-            const loginForm = document.getElementById('login-form');
-            const loginError = document.getElementById('login-error');
             const tabsNav = document.getElementById('tabs-nav');
             const mobileBottomNav = document.getElementById('mobile-bottom-nav');
             const currentScaleView = document.getElementById('current-scale-view');
@@ -2102,7 +1877,6 @@
             const utilitiesModal = document.getElementById('utilities-modal');
             const openUtilitiesBtn = document.getElementById('open-utilities-btn');
             const utilitiesModalClose = document.getElementById('utilities-modal-close');
-            const loginCancelBtn = document.getElementById('login-cancel-btn');
             const backupActions = document.getElementById('backup-actions');
             const backupCreateBtn = document.getElementById('backup-create-btn');
             const backupRestoreBtn = document.getElementById('backup-restore-btn');
@@ -2164,7 +1938,6 @@
                 'past-scales-viagem': 'extraordinaria_viagem'
             };
 
-            initTurso();
 
             const fileManagerSection = document.getElementById('file-manager-section');
             const fileManagerToggle = document.getElementById('file-manager-toggle');
@@ -2205,15 +1978,10 @@
             utilitiesModal?.addEventListener('click', (e) => {
                 if (e.target === utilitiesModal) utilitiesModal.classList.add('hidden');
             });
-            loginCancelBtn?.addEventListener('click', () => {
-                loginModal.classList.add('hidden');
-                pendingDeleteScale = null;
-            });
             document.addEventListener('keydown', (e) => {
                 if (e.key !== 'Escape') return;
                 utilitiesModal?.classList.add('hidden');
                 adminPanelModal?.classList.add('hidden');
-                loginModal.classList.add('hidden');
                 backupRestoreModal.classList.add('hidden');
                 closeDeleteScaleModal();
             });
@@ -2824,7 +2592,6 @@
                 document.querySelectorAll('.team-select-input').forEach(el => el.disabled = false);
                 saveButton.disabled = false;
                 saveButton.classList.remove('hidden');
-                loginButton?.classList.add('hidden');
                 logoutButton?.classList.remove('hidden');
                 
                 document.getElementById('turso-upload-container').classList.remove('hidden');
@@ -2852,7 +2619,6 @@
                 document.querySelectorAll('.team-select-input').forEach(el => el.disabled = true);
                 saveButton.disabled = true;
                 saveButton.classList.add('hidden');
-                loginButton?.classList.add('hidden');
                 logoutButton?.classList.toggle('hidden', !currentUserAuth?.authorized);
                 
                 document.getElementById('turso-upload-container').classList.add('hidden');
@@ -2897,7 +2663,6 @@
                 sessionTimeoutId = null;
                 adminPanelModal?.classList.add('hidden');
                 utilitiesModal?.classList.add('hidden');
-                loginModal?.classList.add('hidden');
                 backupRestoreModal?.classList.add('hidden');
                 closeDeleteScaleModal();
                 if (auth) {
@@ -2905,7 +2670,6 @@
                 }
             };
 
-            loginButton?.addEventListener('click', () => loginModal.classList.remove('hidden'));
             logoutButton?.addEventListener('click', logout);
 
             // --- Painel Admin: Gerenciamento de Usuários Pré-cadastrados ---
@@ -3039,30 +2803,12 @@
                     adminUsersList.innerHTML = '<p class="text-xs text-slate-500 text-center py-4">Carregando usuários…</p>';
                 }
                 try {
-                    const idToken = await auth.currentUser.getIdToken();
-                    let mergedUsers = [];
-                    let serverDbEnabled = false;
-                    try {
-                        const res = await fetch('/api/admin/users', {
-                            headers: { Authorization: `Bearer ${idToken}` }
-                        });
-                        if (res.ok) {
-                            const data = await res.json();
-                            serverDbEnabled = Boolean(data.serverDbEnabled);
-                            mergedUsers = Array.isArray(data.users) ? data.users : [];
-                        }
-                    } catch (_) {}
-
-                    adminUsersServerDb = serverDbEnabled;
-                    if (!serverDbEnabled && tursoClient) {
-                        const dbRes = await tursoClient.execute('SELECT * FROM authorized_users ORDER BY id DESC');
-                        const dbUsers = dbRes.rows.map(mapDbUserRowClient);
-                        const seen = new Set(dbUsers.map((u) => u.email));
-                        const presetOnly = mergedUsers.filter((u) => !seen.has(u.email));
-                        mergedUsers = [...dbUsers, ...presetOnly];
+                    const data = await apiRequest('/api/admin/users');
+                    adminUsersServerDb = Boolean(data.serverDbEnabled);
+                    if (!adminUsersServerDb) {
+                        setAdminFeedback('Banco de usuários não configurado no servidor (TURSO_* na Vercel).', true);
                     }
-
-                    renderAdminUsersList(mergedUsers);
+                    renderAdminUsersList(Array.isArray(data.users) ? data.users : []);
                 } catch (err) {
                     console.error('Erro ao carregar usuários do admin:', err);
                     if (adminUsersList) {
@@ -3074,34 +2820,7 @@
             const updateAdminUser = async (id, patch) => {
                 if (!currentUserAuth?.isAdmin || !auth?.currentUser) return;
                 try {
-                    if (adminUsersServerDb) {
-                        const idToken = await auth.currentUser.getIdToken();
-                        const res = await fetch('/api/admin/users', {
-                            method: 'PATCH',
-                            headers: {
-                                'Content-Type': 'application/json',
-                                Authorization: `Bearer ${idToken}`
-                            },
-                            body: JSON.stringify({ id, ...patch })
-                        });
-                        if (!res.ok) {
-                            const data = await res.json().catch(() => ({}));
-                            throw new Error(data.error || 'Falha ao atualizar usuário.');
-                        }
-                    } else if (tursoClient) {
-                        if (patch.role !== undefined) {
-                            await tursoClient.execute({
-                                sql: 'UPDATE authorized_users SET role = ? WHERE id = ?',
-                                args: [patch.role, id]
-                            });
-                        }
-                        if (patch.active !== undefined) {
-                            await tursoClient.execute({
-                                sql: 'UPDATE authorized_users SET active = ? WHERE id = ?',
-                                args: [patch.active ? 1 : 0, id]
-                            });
-                        }
-                    }
+                    await apiRequest('/api/admin/users', { method: 'PATCH', body: { id, ...patch } });
                     await loadAdminUsers();
                 } catch (err) {
                     setAdminFeedback(err.message || 'Erro ao atualizar usuário.', true);
@@ -3112,26 +2831,7 @@
                 if (!currentUserAuth?.isAdmin || !auth?.currentUser) return;
                 if (!confirm(`Remover autorização de "${userRow.displayName}" (${userRow.email})?`)) return;
                 try {
-                    if (adminUsersServerDb) {
-                        const idToken = await auth.currentUser.getIdToken();
-                        const res = await fetch('/api/admin/users', {
-                            method: 'DELETE',
-                            headers: {
-                                'Content-Type': 'application/json',
-                                Authorization: `Bearer ${idToken}`
-                            },
-                            body: JSON.stringify({ id: userRow.id })
-                        });
-                        if (!res.ok) {
-                            const data = await res.json().catch(() => ({}));
-                            throw new Error(data.error || 'Falha ao remover usuário.');
-                        }
-                    } else if (tursoClient) {
-                        await tursoClient.execute({
-                            sql: 'DELETE FROM authorized_users WHERE id = ?',
-                            args: [userRow.id]
-                        });
-                    }
+                    await apiRequest('/api/admin/users', { method: 'DELETE', body: { id: userRow.id } });
                     setAdminFeedback(`Acesso de ${userRow.displayName} removido.`);
                     await loadAdminUsers();
                 } catch (err) {
@@ -3161,39 +2861,10 @@
 
                 adminAddUserBtn.disabled = true;
                 try {
-                    if (adminUsersServerDb) {
-                        const idToken = await auth.currentUser.getIdToken();
-                        const res = await fetch('/api/admin/users', {
-                            method: 'POST',
-                            headers: {
-                                'Content-Type': 'application/json',
-                                Authorization: `Bearer ${idToken}`
-                            },
-                            body: JSON.stringify({ displayName, email: rawEmail, role })
-                        });
-                        const data = await res.json().catch(() => ({}));
-                        if (!res.ok) throw new Error(data.error || 'Erro ao autorizar usuário.');
-                    } else if (tursoClient) {
-                        const email = resolveEmailFromInput(displayName, rawEmail);
-                        if (!email || !email.includes('@')) {
-                            throw new Error('Informe um nome ou e-mail válido.');
-                        }
-                        const existing = await tursoClient.execute({
-                            sql: 'SELECT id FROM authorized_users WHERE lower(email) = ? LIMIT 1',
-                            args: [email]
-                        });
-                        if (existing.rows.length > 0) {
-                            throw new Error('Já existe um usuário pré-cadastrado com este e-mail/identificador.');
-                        }
-                        const normalizedName = normalizeText(displayName);
-                        const username = toUsernameSlug(rawEmail && !rawEmail.includes('@') ? rawEmail : displayName);
-                        await tursoClient.execute({
-                            sql: `INSERT INTO authorized_users
-                                  (display_name, normalized_name, email, username, role, active, registered, created_by)
-                                  VALUES (?, ?, ?, ?, ?, 1, 0, ?)`,
-                            args: [displayName, normalizedName, email, username, role, currentUserAuth.email || 'admin']
-                        });
-                    }
+                    await apiRequest('/api/admin/users', {
+                        method: 'POST',
+                        body: { displayName, email: rawEmail, role }
+                    });
                     adminAddUserForm.reset();
                     setAdminFeedback(`"${displayName}" autorizado! Já pode criar conta na tela inicial.`);
                     await loadAdminUsers();
@@ -3373,49 +3044,6 @@
                 }
             });
 
-            loginModal.addEventListener('click', (e) => {
-                if (e.target === loginModal) {
-                    loginModal.classList.add('hidden');
-                    pendingDeleteScale = null;
-                }
-            });
-
-            loginForm.addEventListener('submit', async (e) => {
-                e.preventDefault();
-                const username = e.target.username.value;
-                const password = e.target.password.value;
-                
-                loginError.classList.add('hidden');
-                loginError.textContent = "Usuário ou senha inválidos.";
-                
-                try {
-                    const userCredential = await signInWithEmailAndPassword(auth, username, password);
-                    console.log("Login (não-anônimo) bem-sucedido:", userCredential.user.uid);
-
-                    applyUserRoleUI();
-                    resetSessionTimer();
-                    handleDateChange();
-                    loginModal.classList.add('hidden');
-                    loginError.classList.add('hidden');
-                    e.target.reset();
-                    refreshVisiblePastScalesList();
-                    if (pendingDeleteScale) {
-                        openDeleteScaleModal(pendingDeleteScale);
-                    }
-
-                } catch (error) {
-                    console.error("Falha no login do Firebase:", error.code);
-                    if (error.code === 'auth/invalid-email') {
-                        loginError.textContent = "O usuário deve ser um email válido (ex: email@dominio.com).";
-                    } else if (error.code === 'auth/invalid-credential' || error.code === 'auth/wrong-password' || error.code === 'auth/user-not-found') {
-                         loginError.textContent = "Email ou senha inválidos.";
-                    } else {
-                        loginError.textContent = `Erro: ${error.code}`;
-                    }
-                    loginError.classList.remove('hidden');
-                }
-            });
-            
             ['click', 'mousemove', 'keypress', 'change'].forEach(event => {
                 document.addEventListener(event, () => {
                     if (sessionTimeoutId) {
@@ -3971,8 +3599,7 @@
                             e.stopPropagation();
                             const scaleInfo = { id: scale.id, title: scale.title, type: targetType };
                             if (!canPersistSchedule()) {
-                                pendingDeleteScale = scaleInfo;
-                                loginModal.classList.remove('hidden');
+                                alert('Sua conta é apenas de visualização. Solicite permissão de editor ao administrador.');
                                 return;
                             }
                             openDeleteScaleModal(scaleInfo);
@@ -4527,7 +4154,6 @@
                 appShell?.classList.remove('hidden');
             };
 
-            initTurso();
 
             try {
                 const app = initializeApp(firebaseConfig);
