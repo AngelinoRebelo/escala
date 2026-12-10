@@ -330,9 +330,13 @@
         #login-modal,
         #delete-scale-modal,
         #backup-restore-modal,
-        #utilities-modal {
+        #utilities-modal,
+        #admin-panel-modal {
             background-color: rgba(15, 23, 42, 0.55);
             backdrop-filter: blur(2px);
+        }
+        #app-shell.viewer-readonly .scale-delete-btn {
+            display: none !important;
         }
 
         .scale-card {
@@ -901,7 +905,134 @@
         }
     </style>
 </head>
-<body class="min-h-screen bg-slate-50 text-slate-900 pb-[calc(4.5rem+env(safe-area-inset-bottom,0px))] md:pb-10">
+<body class="min-h-screen bg-slate-50 text-slate-900">
+
+    <!-- Tela de Login / Primeiro Acesso (exibida enquanto não estiver logado) -->
+    <div id="auth-gate" class="min-h-screen flex items-center justify-center px-4 py-8 bg-slate-50">
+        <div class="w-full max-w-md bg-white border border-slate-200 rounded-2xl shadow-sm p-6 sm:p-8">
+            <div class="text-center mb-6">
+                <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">Painel de Escala</h1>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1">Acesso restrito a usuários autorizados</p>
+            </div>
+
+            <div id="auth-gate-loading" class="py-10 flex flex-col items-center justify-center gap-3 text-slate-500">
+                <div class="spinner border-2 border-indigo-200 border-l-indigo-600 rounded-full w-6 h-6 animate-spin"></div>
+                <span class="text-xs font-medium">Verificando sessão…</span>
+            </div>
+
+            <div id="auth-gate-card" class="hidden">
+                <div class="grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-lg mb-5" role="tablist" aria-label="Modo de acesso">
+                    <button type="button" id="gate-tab-login" role="tab" aria-selected="true" class="min-h-[40px] px-3 py-1.5 text-sm font-semibold rounded-md bg-white text-slate-900 shadow-sm transition-colors">Entrar</button>
+                    <button type="button" id="gate-tab-register" role="tab" aria-selected="false" class="min-h-[40px] px-3 py-1.5 text-sm font-medium rounded-md text-slate-600 hover:text-slate-900 transition-colors">Criar Conta</button>
+                </div>
+
+                <!-- Formulário de Login -->
+                <form id="gate-login-form" class="space-y-4">
+                    <div>
+                        <label for="gate-login-identifier" class="block text-sm font-medium text-slate-700">Nome, usuário ou e-mail</label>
+                        <input type="text" id="gate-login-identifier" autocomplete="username" placeholder="Ex: Gabriel ou nome@gmail.com" class="mt-1 block w-full min-h-[44px] px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" required>
+                    </div>
+                    <div>
+                        <div class="flex items-center justify-between gap-2">
+                            <label for="gate-login-password" class="block text-sm font-medium text-slate-700">Senha</label>
+                            <button type="button" id="gate-forgot-password-btn" class="text-xs font-medium text-indigo-600 hover:text-indigo-700">Esqueci minha senha</button>
+                        </div>
+                        <input type="password" id="gate-login-password" autocomplete="current-password" class="mt-1 block w-full min-h-[44px] px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" required>
+                    </div>
+                    <p id="gate-login-feedback" class="text-xs sm:text-sm text-center hidden rounded-lg px-3 py-2"></p>
+                    <button type="submit" id="gate-login-submit" class="w-full min-h-[44px] bg-indigo-600 text-white py-2.5 px-4 rounded-lg font-semibold hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 text-sm transition-colors">Entrar na Escala</button>
+                </form>
+
+                <!-- Formulário de Primeiro Acesso / Criação de Conta -->
+                <form id="gate-register-form" class="space-y-4 hidden">
+                    <p class="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2.5">
+                        Apenas nomes ou e-mails previamente autorizados pelo administrador podem criar uma conta.
+                    </p>
+                    <div>
+                        <label for="gate-register-identifier" class="block text-sm font-medium text-slate-700">Nome ou e-mail autorizado</label>
+                        <input type="text" id="gate-register-identifier" autocomplete="username" placeholder="Digite o nome ou e-mail cadastrado" class="mt-1 block w-full min-h-[44px] px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" required>
+                    </div>
+                    <div>
+                        <label for="gate-register-password" class="block text-sm font-medium text-slate-700">Criar senha (mín. 6 caracteres)</label>
+                        <input type="password" id="gate-register-password" autocomplete="new-password" minlength="6" class="mt-1 block w-full min-h-[44px] px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" required>
+                    </div>
+                    <div>
+                        <label for="gate-register-confirm" class="block text-sm font-medium text-slate-700">Confirmar senha</label>
+                        <input type="password" id="gate-register-confirm" autocomplete="new-password" minlength="6" class="mt-1 block w-full min-h-[44px] px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" required>
+                    </div>
+                    <p id="gate-register-feedback" class="text-xs sm:text-sm text-center hidden rounded-lg px-3 py-2"></p>
+                    <button type="submit" id="gate-register-submit" class="w-full min-h-[44px] bg-slate-900 text-white py-2.5 px-4 rounded-lg font-semibold hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-slate-900 text-sm transition-colors">Criar Conta e Entrar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Área Principal da Escala (exibida somente após login autorizado) -->
+    <div id="app-shell" class="hidden pb-[calc(4.5rem+env(safe-area-inset-bottom,0px))] md:pb-10">
+
+    <!-- Modal de Administração de Usuários -->
+    <div id="admin-panel-modal" class="fixed inset-0 z-50 flex items-end sm:items-center justify-center hidden p-0 sm:p-4">
+        <div class="bg-white rounded-t-2xl sm:rounded-2xl shadow-xl w-full max-w-2xl max-h-[min(92dvh,100vh)] overflow-y-auto overscroll-contain">
+            <div class="sticky top-0 z-10 bg-white border-b border-slate-200 px-5 py-4 flex items-center justify-between">
+                <div>
+                    <div class="w-10 h-1 bg-slate-300 rounded-full mx-auto mb-2 sm:hidden"></div>
+                    <h2 class="text-lg font-bold text-slate-900">Administração de Acessos</h2>
+                    <p class="text-xs text-slate-500">Pré-cadastre nomes autorizados a criar conta e acessar a escala.</p>
+                </div>
+                <button type="button" id="admin-panel-close" class="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900" aria-label="Fechar">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+            </div>
+
+            <div class="p-5 space-y-5">
+                <form id="admin-add-user-form" class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+                    <h3 class="text-sm font-bold text-slate-800">Autorizar novo usuário</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label for="admin-user-name" class="block text-xs font-semibold text-slate-600 mb-1">Nome autorizado</label>
+                            <input type="text" id="admin-user-name" list="admin-agent-suggestions" placeholder="Ex: GABRIEL" class="w-full min-h-[40px] px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" required>
+                            <datalist id="admin-agent-suggestions"></datalist>
+                        </div>
+                        <div>
+                            <label for="admin-user-email" class="block text-xs font-semibold text-slate-600 mb-1">E-mail (opcional)</label>
+                            <input type="text" id="admin-user-email" placeholder="Automático pelo nome" class="w-full min-h-[40px] px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        </div>
+                        <div>
+                            <label for="admin-user-role" class="block text-xs font-semibold text-slate-600 mb-1">Permissão</label>
+                            <select id="admin-user-role" class="w-full min-h-[40px] px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <option value="viewer">Visualizador (só consulta)</option>
+                                <option value="editor">Editor (edita escalas)</option>
+                                <option value="admin">Administrador</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1">
+                        <p id="admin-form-feedback" class="text-xs text-slate-500">Se deixar o e-mail vazio, a pessoa entra digitando apenas o nome.</p>
+                        <button type="submit" id="admin-add-user-btn" class="min-h-[40px] px-4 py-2 bg-indigo-600 text-white text-xs sm:text-sm font-semibold rounded-lg hover:bg-indigo-700 transition-colors shrink-0">Autorizar Usuário</button>
+                    </div>
+                </form>
+
+                <div>
+                    <div class="flex items-center justify-between mb-2.5">
+                        <h3 class="text-sm font-bold text-slate-800">Usuários pré-cadastrados</h3>
+                        <span id="admin-users-count" class="text-xs text-slate-500 tabular-nums">0 usuários</span>
+                    </div>
+                    <div id="admin-users-list" class="space-y-2 max-h-72 overflow-y-auto pr-0.5"></div>
+                </div>
+
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">Variável PRESET_USERS (Vercel)</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Copie este valor se quiser salvar ou sincronizar a lista também nas Environment Variables da Vercel.</p>
+                        </div>
+                        <button type="button" id="admin-copy-preset-btn" class="min-h-[38px] px-3.5 py-1.5 bg-white border border-slate-300 text-slate-700 text-xs font-semibold rounded-lg hover:bg-slate-100 transition-colors shrink-0">Copiar variável</button>
+                    </div>
+                    <input type="text" id="admin-vercel-preset-value" readonly class="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs mono-num text-slate-700 select-all" value="">
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- Modal de Login -->
     <div id="login-modal" class="fixed inset-0 z-50 flex items-end sm:items-center justify-center hidden p-0 sm:p-4">
@@ -1044,8 +1175,11 @@
             </nav>
 
             <div class="flex items-center gap-2 shrink-0">
-                <button type="button" id="login-button" class="inline-flex min-h-[40px] md:min-h-[38px] items-center justify-center px-4 py-1.5 bg-slate-900 text-white text-xs sm:text-sm font-semibold rounded-lg hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 touch-manipulation">Entrar</button>
+                <span id="topbar-user-name" class="hidden lg:inline text-xs font-medium text-slate-500 truncate max-w-[140px]"></span>
+                <button type="button" id="open-admin-btn" class="hidden inline-flex min-h-[40px] md:min-h-[38px] items-center justify-center px-3 py-1.5 bg-slate-100 border border-slate-300 text-slate-800 text-xs sm:text-sm font-semibold rounded-lg hover:bg-slate-200 transition-colors whitespace-nowrap shrink-0 touch-manipulation">Admin</button>
+                <button type="button" id="login-button" class="hidden inline-flex min-h-[40px] md:min-h-[38px] items-center justify-center px-4 py-1.5 bg-slate-900 text-white text-xs sm:text-sm font-semibold rounded-lg hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 touch-manipulation">Entrar</button>
                 <button type="button" id="save-button" class="hidden inline-flex min-h-[40px] md:min-h-[38px] items-center justify-center px-4 py-1.5 bg-indigo-600 text-white text-xs sm:text-sm font-semibold rounded-lg hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors whitespace-nowrap shrink-0 touch-manipulation">Salvar Escala</button>
+                <button type="button" id="logout-button" class="inline-flex min-h-[40px] md:min-h-[38px] items-center justify-center px-3 py-1.5 bg-red-50 border border-red-200 text-red-700 text-xs sm:text-sm font-semibold rounded-lg hover:bg-red-100 transition-colors whitespace-nowrap shrink-0 touch-manipulation">Sair</button>
             </div>
         </div>
     </header>
@@ -1079,7 +1213,6 @@
                         </svg>
                         <span>Imprimir</span>
                     </button>
-                    <button type="button" id="logout-button" class="hidden inline-flex min-h-[44px] md:min-h-[38px] items-center justify-center px-3.5 py-1.5 bg-red-50 border border-red-200 text-red-700 text-xs sm:text-sm font-semibold rounded-lg hover:bg-red-100 transition-colors whitespace-nowrap touch-manipulation">Sair</button>
                 </div>
             </div>
 
@@ -1240,6 +1373,7 @@
             </button>
         </div>
     </nav>
+    </div><!-- Fim de #app-shell -->
 
     <!-- View de Impressão (oculta normalmente) - CSS CORRIGIDO -->
     <div id="print-view" class="hidden">
@@ -1292,7 +1426,7 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, onAuthStateChanged, signInWithEmailAndPassword, signOut, EmailAuthProvider, reauthenticateWithCredential } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, signOut, EmailAuthProvider, reauthenticateWithCredential } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, doc, setDoc, getDoc, deleteDoc, collection, getDocs, setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
         
         // Importando a LibSQL (Turso) para Web
@@ -1376,61 +1510,260 @@
         let appId;
         let userId;
         let isAppInitialized = false;
+        let currentUserAuth = null;
+        let pendingMarkRegistered = false;
+        let pendingGateMessage = '';
+        let readyCallback = null;
+
+        const SHORT_EMAIL_DOMAIN = 'escala.app';
+        const VALID_ROLES = new Set(['viewer', 'editor', 'admin']);
+
+        const normalizeText = (value) =>
+            String(value || '')
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .trim()
+                .toLowerCase()
+                .replace(/\s+/g, ' ');
+
+        const toUsernameSlug = (value) =>
+            normalizeText(value)
+                .replace(/[^a-z0-9._-]+/g, '.')
+                .replace(/\.+/g, '.')
+                .replace(/^\.|\.$/g, '');
+
+        const resolveEmailFromInput = (displayName, rawEmail) => {
+            const trimmed = String(rawEmail || '').trim().toLowerCase();
+            if (trimmed && trimmed.includes('@')) return trimmed;
+            const slug = toUsernameSlug(trimmed || displayName);
+            return slug ? `${slug}@${SHORT_EMAIL_DOMAIN}` : '';
+        };
+
+        const matchesIdentifierClient = (user, rawIdentifier) => {
+            const trimmed = String(rawIdentifier || '').trim().toLowerCase();
+            const norm = normalizeText(rawIdentifier);
+            const slug = toUsernameSlug(rawIdentifier);
+            if (!trimmed && !norm) return false;
+            return (
+                user.email === trimmed ||
+                user.normalizedName === norm ||
+                user.username === slug ||
+                (slug && user.email === `${slug}@${SHORT_EMAIL_DOMAIN}`)
+            );
+        };
         
         // --- Configuração Turso ---
         const tursoUrl = "https://escala-trabalho-machaddoo.aws-us-west-2.turso.io";
         const tursoAuthToken = "eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJhIjoicnciLCJpYXQiOjE3NjU5NzU5NzEsImlkIjoiODM4MjIxYTQtMDcxNi00Y2I4LTk2NzYtY2NlOGE3NDlmMzJmIiwicmlkIjoiNGRhMTY3NTUtYmM3ZC00ZjgyLThkNGMtNjM0MTEyOGQxZmEyIn0._PgLm_Yc-4m_iahcW7pa74VJLIvifgh0kJWbjjPvu8F5mZQRKbTaeWsr2st3SVXa7Z60IDx0nZKMMXKlzbroCw";
         
         let tursoClient = null;
+        let tursoInitPromise = null;
 
         // --- Lógica Turso ---
-        const initTurso = async () => {
-            try {
-                tursoClient = createClient({
-                    url: tursoUrl,
-                    authToken: tursoAuthToken,
-                });
-                
-                // Cria a tabela de arquivos se não existir
-                await tursoClient.execute(`
-                    CREATE TABLE IF NOT EXISTS scale_files (
-                        id INTEGER PRIMARY KEY AUTOINCREMENT,
-                        filename TEXT,
-                        content TEXT,
-                        mime_type TEXT,
-                        created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-                    )
-                `);
-                // Backup completo das escalas (JSON de todos os períodos do Firestore)
-                await tursoClient.execute(`
-                    CREATE TABLE IF NOT EXISTS schedule_backups (
-                        id INTEGER PRIMARY KEY AUTOINCREMENT,
-                        label TEXT,
-                        payload TEXT NOT NULL,
-                        period_count INTEGER DEFAULT 0,
-                        created_by TEXT,
-                        created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-                    )
-                `);
-                // Histórico automático: cópia de cada escala ANTES de ser sobrescrita/excluída
-                await tursoClient.execute(`
-                    CREATE TABLE IF NOT EXISTS schedule_doc_history (
-                        id INTEGER PRIMARY KEY AUTOINCREMENT,
-                        doc_id TEXT NOT NULL,
-                        reason TEXT,
-                        payload TEXT NOT NULL,
-                        created_by TEXT,
-                        created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-                    )
-                `);
-                debugLog('Turso: conectado e tabelas verificadas.');
+        const initTurso = () => {
+            if (tursoInitPromise) return tursoInitPromise;
+            tursoInitPromise = (async () => {
+                try {
+                    tursoClient = createClient({
+                        url: tursoUrl,
+                        authToken: tursoAuthToken,
+                    });
+                    
+                    // Cria a tabela de arquivos se não existir
+                    await tursoClient.execute(`
+                        CREATE TABLE IF NOT EXISTS scale_files (
+                            id INTEGER PRIMARY KEY AUTOINCREMENT,
+                            filename TEXT,
+                            content TEXT,
+                            mime_type TEXT,
+                            created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+                        )
+                    `);
+                    // Backup completo das escalas (JSON de todos os períodos do Firestore)
+                    await tursoClient.execute(`
+                        CREATE TABLE IF NOT EXISTS schedule_backups (
+                            id INTEGER PRIMARY KEY AUTOINCREMENT,
+                            label TEXT,
+                            payload TEXT NOT NULL,
+                            period_count INTEGER DEFAULT 0,
+                            created_by TEXT,
+                            created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+                        )
+                    `);
+                    // Histórico automático: cópia de cada escala ANTES de ser sobrescrita/excluída
+                    await tursoClient.execute(`
+                        CREATE TABLE IF NOT EXISTS schedule_doc_history (
+                            id INTEGER PRIMARY KEY AUTOINCREMENT,
+                            doc_id TEXT NOT NULL,
+                            reason TEXT,
+                            payload TEXT NOT NULL,
+                            created_by TEXT,
+                            created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+                        )
+                    `);
+                    // Usuários pré-cadastrados pelo administrador
+                    await tursoClient.execute(`
+                        CREATE TABLE IF NOT EXISTS authorized_users (
+                            id INTEGER PRIMARY KEY AUTOINCREMENT,
+                            display_name TEXT NOT NULL,
+                            normalized_name TEXT NOT NULL,
+                            email TEXT NOT NULL UNIQUE,
+                            username TEXT NOT NULL,
+                            role TEXT NOT NULL DEFAULT 'viewer',
+                            active INTEGER NOT NULL DEFAULT 1,
+                            registered INTEGER NOT NULL DEFAULT 0,
+                            firebase_uid TEXT,
+                            created_by TEXT,
+                            created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+                            registered_at DATETIME
+                        )
+                    `);
+                    debugLog('Turso: conectado e tabelas verificadas.');
+                } catch (error) {
+                    console.error("Erro ao inicializar Turso:", error);
+                }
+            })();
+            return tursoInitPromise;
+        };
 
-                // Verifica se há arquivo
-                checkLatestFile();
-                refreshBackupStatus();
-            } catch (error) {
-                console.error("Erro ao inicializar Turso:", error);
+        const mapDbUserRowClient = (row) => ({
+            id: Number(row.id),
+            displayName: String(row.display_name || ''),
+            normalizedName: String(row.normalized_name || ''),
+            email: String(row.email || '').toLowerCase(),
+            username: String(row.username || ''),
+            role: VALID_ROLES.has(row.role) ? row.role : 'viewer',
+            active: Number(row.active) === 1,
+            registered: Number(row.registered) === 1,
+            firebaseUid: row.firebase_uid || null,
+            createdBy: row.created_by || null,
+            createdAt: row.created_at || null,
+            registeredAt: row.registered_at || null,
+            source: 'database'
+        });
+
+        const resolveRegistrationAccess = async (identifier) => {
+            await initTurso();
+            try {
+                const res = await fetch('/api/auth/check-registration', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ identifier })
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data.found || data.serverDbEnabled) {
+                        return data;
+                    }
+                }
+            } catch (_) {
+                // Fallback abaixo caso /api não esteja disponível
             }
+
+            if (tursoClient) {
+                try {
+                    const dbRes = await tursoClient.execute('SELECT * FROM authorized_users ORDER BY id DESC');
+                    const rows = dbRes.rows.map(mapDbUserRowClient);
+                    const match = rows.find((u) => matchesIdentifierClient(u, identifier));
+                    if (match) {
+                        return {
+                            found: true,
+                            allowed: match.active,
+                            blocked: !match.active,
+                            registered: match.registered,
+                            email: match.email,
+                            displayName: match.displayName,
+                            role: match.role,
+                            serverDbEnabled: false
+                        };
+                    }
+                } catch (err) {
+                    console.error('Erro ao consultar authorized_users:', err);
+                }
+            }
+
+            const trimmed = String(identifier || '').trim().toLowerCase();
+            const slug = toUsernameSlug(identifier);
+            return {
+                found: false,
+                allowed: false,
+                blocked: false,
+                registered: false,
+                email: trimmed.includes('@') ? trimmed : (slug ? `${slug}@${SHORT_EMAIL_DOMAIN}` : ''),
+                displayName: '',
+                role: 'viewer',
+                serverDbEnabled: false
+            };
+        };
+
+        const verifyCurrentSessionAuthorization = async (user) => {
+            await initTurso();
+            const idToken = await user.getIdToken();
+            const markReg = pendingMarkRegistered;
+            pendingMarkRegistered = false;
+
+            let serverData = null;
+            try {
+                const res = await fetch('/api/auth/session', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        Authorization: `Bearer ${idToken}`
+                    },
+                    body: JSON.stringify({ markRegistered: markReg })
+                });
+                if (res.ok) {
+                    serverData = await res.json();
+                    if (serverData.authorized || serverData.serverDbEnabled) {
+                        return serverData;
+                    }
+                }
+            } catch (_) {
+                // Fallback abaixo quando servidor não responder ou DB não estiver no env
+            }
+
+            if (tursoClient && (!serverData || !serverData.serverDbEnabled)) {
+                try {
+                    const normalizedEmail = String(user.email || '').trim().toLowerCase();
+                    const res = await tursoClient.execute({
+                        sql: 'SELECT * FROM authorized_users WHERE lower(email) = ? LIMIT 1',
+                        args: [normalizedEmail]
+                    });
+                    if (res.rows.length > 0) {
+                        const row = mapDbUserRowClient(res.rows[0]);
+                        if (row.active && (!row.registered || markReg)) {
+                            await tursoClient.execute({
+                                sql: `UPDATE authorized_users
+                                      SET registered = 1,
+                                          firebase_uid = COALESCE(firebase_uid, ?),
+                                          registered_at = COALESCE(registered_at, CURRENT_TIMESTAMP)
+                                      WHERE id = ?`,
+                                args: [user.uid, row.id]
+                            });
+                        }
+                        return {
+                            authorized: row.active,
+                            isAdmin: row.active && row.role === 'admin',
+                            role: row.role,
+                            displayName: row.displayName,
+                            email: row.email,
+                            active: row.active,
+                            serverDbEnabled: false
+                        };
+                    }
+                } catch (err) {
+                    console.error('Erro ao validar usuário no Turso:', err);
+                }
+            }
+
+            return serverData || {
+                authorized: false,
+                isAdmin: false,
+                role: 'viewer',
+                displayName: '',
+                email: String(user.email || '').toLowerCase(),
+                serverDbEnabled: false
+            };
         };
 
         const checkLatestFile = async () => {
@@ -1443,7 +1776,10 @@
                 
                 if (result.rows.length > 0) {
                     const file = result.rows[0];
-                    currentFileStatus.innerHTML = `Disponível: <strong>${file.filename}</strong>`;
+                    currentFileStatus.textContent = 'Disponível: ';
+                    const strong = document.createElement('strong');
+                    strong.textContent = String(file.filename || '');
+                    currentFileStatus.appendChild(strong);
                     downloadBtn.classList.remove('hidden');
                     downloadBtn.onclick = () => downloadFileFromTurso(file.id, file.filename);
                 } else {
@@ -1457,6 +1793,10 @@
         };
 
         const uploadFileToTurso = async () => {
+            if (!currentUserAuth?.authorized || (currentUserAuth.role !== 'admin' && currentUserAuth.role !== 'editor')) {
+                alert("Acesso somente leitura. Solicite permissão de editor ao administrador.");
+                return;
+            }
             const fileInput = document.getElementById('turso-file-input');
             const file = fileInput.files[0];
             const uploadBtn = document.getElementById('turso-upload-btn');
@@ -1564,7 +1904,11 @@
                     return;
                 }
                 const row = result.rows[0];
-                statusEl.innerHTML = `Último backup: <strong>${row.label || ('#' + row.id)}</strong> — ${row.period_count} escalas — ${row.created_at}`;
+                statusEl.textContent = 'Último backup: ';
+                const strong = document.createElement('strong');
+                strong.textContent = String(row.label || ('#' + row.id));
+                statusEl.appendChild(strong);
+                statusEl.appendChild(document.createTextNode(` — ${row.period_count} escalas — ${row.created_at}`));
             } catch (error) {
                 console.error('Erro ao consultar backups:', error);
                 statusEl.textContent = 'Erro ao consultar backups no Turso.';
@@ -1704,11 +2048,15 @@
 
 
         const initializeAppLogic = () => {
-            if (isAppInitialized) return;
+            if (isAppInitialized) {
+                readyCallback?.();
+                return;
+            }
             isAppInitialized = true;
 
             appId = 'escala-de-plantoes-v1';
             
+            const appShell = document.getElementById('app-shell');
             const scheduleTypeSelect = document.getElementById('schedule-type-select');
             const monthSelect = document.getElementById('month-select');
             const yearSelect = document.getElementById('year-select');
@@ -1721,6 +2069,21 @@
             const saveButton = document.getElementById('save-button');
             const loginButton = document.getElementById('login-button');
             const logoutButton = document.getElementById('logout-button');
+            const topbarUserName = document.getElementById('topbar-user-name');
+            const openAdminBtn = document.getElementById('open-admin-btn');
+            const adminPanelModal = document.getElementById('admin-panel-modal');
+            const adminPanelClose = document.getElementById('admin-panel-close');
+            const adminAddUserForm = document.getElementById('admin-add-user-form');
+            const adminUserNameInput = document.getElementById('admin-user-name');
+            const adminUserEmailInput = document.getElementById('admin-user-email');
+            const adminUserRoleSelect = document.getElementById('admin-user-role');
+            const adminFormFeedback = document.getElementById('admin-form-feedback');
+            const adminAddUserBtn = document.getElementById('admin-add-user-btn');
+            const adminUsersList = document.getElementById('admin-users-list');
+            const adminUsersCount = document.getElementById('admin-users-count');
+            const adminVercelPresetValue = document.getElementById('admin-vercel-preset-value');
+            const adminCopyPresetBtn = document.getElementById('admin-copy-preset-btn');
+            const adminAgentSuggestions = document.getElementById('admin-agent-suggestions');
             const loginModal = document.getElementById('login-modal');
             const deleteScaleModal = document.getElementById('delete-scale-modal');
             const deleteScaleForm = document.getElementById('delete-scale-form');
@@ -1770,8 +2133,11 @@
             const tursoUploadBtn = document.getElementById('turso-upload-btn');
             const tursoFileInput = document.getElementById('turso-file-input');
 
+            const canEditSchedule = () =>
+                Boolean(currentUserAuth?.authorized && (currentUserAuth.role === 'admin' || currentUserAuth.role === 'editor'));
+
             const canPersistSchedule = () =>
-                Boolean(db && auth?.currentUser && !auth.currentUser.isAnonymous && userId);
+                Boolean(db && auth?.currentUser && !auth.currentUser.isAnonymous && userId && canEditSchedule());
 
             const PAST_SCALE_LIST_BY_TYPE = {
                 ordinaria: pastScalesListMariana,
@@ -1798,7 +2164,6 @@
                 'past-scales-viagem': 'extraordinaria_viagem'
             };
 
-            // Inicializa Turso
             initTurso();
 
             const fileManagerSection = document.getElementById('file-manager-section');
@@ -1847,6 +2212,7 @@
             document.addEventListener('keydown', (e) => {
                 if (e.key !== 'Escape') return;
                 utilitiesModal?.classList.add('hidden');
+                adminPanelModal?.classList.add('hidden');
                 loginModal.classList.add('hidden');
                 backupRestoreModal.classList.add('hidden');
                 closeDeleteScaleModal();
@@ -1923,15 +2289,29 @@
                     rows.forEach((row) => {
                         const item = document.createElement('div');
                         item.className = 'flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 p-3 border border-slate-200 rounded-lg bg-slate-50';
-                        item.innerHTML = `
-                            <div class="min-w-0">
-                                <p class="text-sm font-semibold text-slate-800 truncate">${row.label || ('Backup #' + row.id)}</p>
-                                <p class="text-xs text-slate-500">${row.period_count} escalas · ${row.created_at}${row.created_by ? ' · ' + row.created_by : ''}</p>
-                            </div>
-                            <button type="button" class="backup-restore-item-btn px-3 py-1.5 bg-amber-600 text-white text-xs font-semibold rounded-md hover:bg-amber-700 transition-colors" data-backup-id="${row.id}">
-                                Recuperar
-                            </button>
-                        `;
+
+                        const info = document.createElement('div');
+                        info.className = 'min-w-0';
+
+                        const titleEl = document.createElement('p');
+                        titleEl.className = 'text-sm font-semibold text-slate-800 truncate';
+                        titleEl.textContent = row.label || ('Backup #' + row.id);
+
+                        const metaEl = document.createElement('p');
+                        metaEl.className = 'text-xs text-slate-500';
+                        metaEl.textContent = `${row.period_count} escalas · ${row.created_at}${row.created_by ? ' · ' + row.created_by : ''}`;
+
+                        info.appendChild(titleEl);
+                        info.appendChild(metaEl);
+
+                        const btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.className = 'backup-restore-item-btn px-3 py-1.5 bg-amber-600 text-white text-xs font-semibold rounded-md hover:bg-amber-700 transition-colors';
+                        btn.dataset.backupId = String(row.id);
+                        btn.textContent = 'Recuperar';
+
+                        item.appendChild(info);
+                        item.appendChild(btn);
                         backupRestoreList.appendChild(item);
                     });
                 } catch (error) {
@@ -2437,14 +2817,15 @@
             }
 
             const enableEditing = () => {
+                appShell?.classList.remove('viewer-readonly');
                 editableTitlePart.contentEditable = "true";
                 editableTitlePart.classList.add('hover:bg-slate-200', 'focus:ring-2', 'focus:ring-indigo-400');
                 document.querySelectorAll('.agent-name-input').forEach(el => el.disabled = false);
                 document.querySelectorAll('.team-select-input').forEach(el => el.disabled = false);
                 saveButton.disabled = false;
                 saveButton.classList.remove('hidden');
-                loginButton.classList.add('hidden');
-                logoutButton.classList.remove('hidden');
+                loginButton?.classList.add('hidden');
+                logoutButton?.classList.remove('hidden');
                 
                 document.getElementById('turso-upload-container').classList.remove('hidden');
                 backupActions?.classList.remove('hidden');
@@ -2464,14 +2845,15 @@
             };
 
             const disableEditing = () => {
+                appShell?.classList.add('viewer-readonly');
                 editableTitlePart.contentEditable = "false";
                 editableTitlePart.classList.remove('hover:bg-slate-200', 'focus:ring-2', 'focus:ring-indigo-400');
                 document.querySelectorAll('.agent-name-input').forEach(el => el.disabled = true);
                 document.querySelectorAll('.team-select-input').forEach(el => el.disabled = true);
                 saveButton.disabled = true;
                 saveButton.classList.add('hidden');
-                loginButton.classList.remove('hidden');
-                logoutButton.classList.add('hidden');
+                loginButton?.classList.add('hidden');
+                logoutButton?.classList.toggle('hidden', !currentUserAuth?.authorized);
                 
                 document.getElementById('turso-upload-container').classList.add('hidden');
                 backupActions?.classList.add('hidden');
@@ -2486,26 +2868,358 @@
                 });
                 refreshVisiblePastScalesList();
             };
+
+            const applyUserRoleUI = () => {
+                if (topbarUserName) {
+                    const label = currentUserAuth?.displayName || currentUserAuth?.email || '';
+                    topbarUserName.textContent = label;
+                }
+                openAdminBtn?.classList.toggle('hidden', !currentUserAuth?.isAdmin);
+                if (canEditSchedule()) {
+                    enableEditing();
+                } else {
+                    disableEditing();
+                }
+            };
             
             const resetSessionTimer = () => {
                 clearTimeout(sessionTimeoutId);
                 sessionTimeoutId = setTimeout(() => {
-                    alert('Sua sessão de edição expirou por inatividade.');
+                    alert('Sua sessão expirou por inatividade.');
                     logout();
                 }, SESSION_TIMEOUT_MS);
             };
 
             const logout = () => {
+                currentUserAuth = null;
                 disableEditing();
                 clearTimeout(sessionTimeoutId);
                 sessionTimeoutId = null;
+                adminPanelModal?.classList.add('hidden');
+                utilitiesModal?.classList.add('hidden');
+                loginModal?.classList.add('hidden');
+                backupRestoreModal?.classList.add('hidden');
+                closeDeleteScaleModal();
                 if (auth) {
                     signOut(auth).catch(error => console.error("Erro ao fazer logout:", error));
                 }
             };
 
-            loginButton.addEventListener('click', () => loginModal.classList.remove('hidden'));
-            logoutButton.addEventListener('click', logout);
+            loginButton?.addEventListener('click', () => loginModal.classList.remove('hidden'));
+            logoutButton?.addEventListener('click', logout);
+
+            // --- Painel Admin: Gerenciamento de Usuários Pré-cadastrados ---
+            let adminUsersServerDb = false;
+
+            if (adminAgentSuggestions) {
+                ALLOWED_NAMES.filter((n) => n !== 'ESCALA').forEach((name) => {
+                    const opt = document.createElement('option');
+                    opt.value = name;
+                    adminAgentSuggestions.appendChild(opt);
+                });
+            }
+
+            const formatPresetValue = (users) =>
+                users
+                    .filter((u) => u.active !== false && u.email)
+                    .map((u) => `${u.displayName}|${u.email}|${u.role || 'viewer'}`)
+                    .join(',');
+
+            const setAdminFeedback = (msg, isError = false) => {
+                if (!adminFormFeedback) return;
+                adminFormFeedback.textContent = msg;
+                adminFormFeedback.className = isError
+                    ? 'text-xs text-red-600 font-medium'
+                    : 'text-xs text-emerald-700 font-medium';
+            };
+
+            const renderAdminUsersList = (users) => {
+                if (!adminUsersList) return;
+                adminUsersList.innerHTML = '';
+                if (adminUsersCount) {
+                    adminUsersCount.textContent = users.length === 1 ? '1 usuário' : `${users.length} usuários`;
+                }
+                if (adminVercelPresetValue) {
+                    adminVercelPresetValue.value = formatPresetValue(users);
+                }
+                if (users.length === 0) {
+                    const empty = document.createElement('p');
+                    empty.className = 'text-xs text-slate-500 text-center py-6 border border-dashed border-slate-200 rounded-xl bg-slate-50';
+                    empty.textContent = 'Nenhum usuário pré-cadastrado ainda. Adicione o primeiro acima.';
+                    adminUsersList.appendChild(empty);
+                    return;
+                }
+
+                users.forEach((u) => {
+                    const row = document.createElement('div');
+                    row.className = 'flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3 border border-slate-200 rounded-xl bg-white';
+
+                    const info = document.createElement('div');
+                    info.className = 'min-w-0 flex-1';
+
+                    const titleLine = document.createElement('div');
+                    titleLine.className = 'flex items-center gap-2 flex-wrap';
+
+                    const nameEl = document.createElement('span');
+                    nameEl.className = 'text-sm font-bold text-slate-900 truncate';
+                    nameEl.textContent = u.displayName;
+
+                    const statusDot = document.createElement('span');
+                    statusDot.className = !u.active
+                        ? 'text-[11px] font-semibold text-red-600'
+                        : (u.registered ? 'text-[11px] font-semibold text-emerald-700' : 'text-[11px] font-medium text-amber-700');
+                    statusDot.textContent = !u.active
+                        ? 'Bloqueado'
+                        : (u.registered ? 'Conta ativa' : 'Aguardando criação de conta');
+
+                    titleLine.appendChild(nameEl);
+                    titleLine.appendChild(statusDot);
+
+                    const metaEl = document.createElement('p');
+                    metaEl.className = 'text-xs text-slate-500 truncate mt-0.5';
+                    metaEl.textContent = u.source === 'vercel'
+                        ? `${u.email} · Vercel (PRESET_USERS)`
+                        : u.email;
+
+                    info.appendChild(titleLine);
+                    info.appendChild(metaEl);
+                    row.appendChild(info);
+
+                    const actions = document.createElement('div');
+                    actions.className = 'flex items-center gap-2 shrink-0 flex-wrap';
+
+                    if (u.source === 'vercel') {
+                        const envNote = document.createElement('span');
+                        envNote.className = 'text-[11px] font-medium text-slate-500';
+                        envNote.textContent = u.role === 'admin' ? 'Admin' : (u.role === 'editor' ? 'Editor' : 'Visualizador');
+                        actions.appendChild(envNote);
+                    } else {
+                        const roleSelect = document.createElement('select');
+                        roleSelect.className = 'min-h-[36px] px-2 py-1 border border-slate-300 rounded-lg bg-white text-xs font-medium text-slate-700';
+                        [
+                            { value: 'viewer', label: 'Visualizador' },
+                            { value: 'editor', label: 'Editor' },
+                            { value: 'admin', label: 'Admin' }
+                        ].forEach((optData) => {
+                            const opt = document.createElement('option');
+                            opt.value = optData.value;
+                            opt.textContent = optData.label;
+                            if (u.role === optData.value) opt.selected = true;
+                            roleSelect.appendChild(opt);
+                        });
+                        roleSelect.addEventListener('change', () => updateAdminUser(u.id, { role: roleSelect.value }));
+
+                        const toggleBtn = document.createElement('button');
+                        toggleBtn.type = 'button';
+                        toggleBtn.className = u.active
+                            ? 'min-h-[36px] px-2.5 py-1 border border-amber-200 bg-amber-50 text-amber-800 rounded-lg text-xs font-semibold hover:bg-amber-100'
+                            : 'min-h-[36px] px-2.5 py-1 border border-emerald-200 bg-emerald-50 text-emerald-800 rounded-lg text-xs font-semibold hover:bg-emerald-100';
+                        toggleBtn.textContent = u.active ? 'Bloquear' : 'Liberar';
+                        toggleBtn.addEventListener('click', () => updateAdminUser(u.id, { active: !u.active }));
+
+                        const delBtn = document.createElement('button');
+                        delBtn.type = 'button';
+                        delBtn.className = 'min-h-[36px] px-2.5 py-1 border border-red-200 bg-red-50 text-red-700 rounded-lg text-xs font-semibold hover:bg-red-100';
+                        delBtn.textContent = 'Remover';
+                        delBtn.addEventListener('click', () => deleteAdminUser(u));
+
+                        actions.appendChild(roleSelect);
+                        actions.appendChild(toggleBtn);
+                        actions.appendChild(delBtn);
+                    }
+
+                    row.appendChild(actions);
+                    adminUsersList.appendChild(row);
+                });
+            };
+
+            const loadAdminUsers = async () => {
+                if (!currentUserAuth?.isAdmin || !auth?.currentUser) return;
+                if (adminUsersList) {
+                    adminUsersList.innerHTML = '<p class="text-xs text-slate-500 text-center py-4">Carregando usuários…</p>';
+                }
+                try {
+                    const idToken = await auth.currentUser.getIdToken();
+                    let mergedUsers = [];
+                    let serverDbEnabled = false;
+                    try {
+                        const res = await fetch('/api/admin/users', {
+                            headers: { Authorization: `Bearer ${idToken}` }
+                        });
+                        if (res.ok) {
+                            const data = await res.json();
+                            serverDbEnabled = Boolean(data.serverDbEnabled);
+                            mergedUsers = Array.isArray(data.users) ? data.users : [];
+                        }
+                    } catch (_) {}
+
+                    adminUsersServerDb = serverDbEnabled;
+                    if (!serverDbEnabled && tursoClient) {
+                        const dbRes = await tursoClient.execute('SELECT * FROM authorized_users ORDER BY id DESC');
+                        const dbUsers = dbRes.rows.map(mapDbUserRowClient);
+                        const seen = new Set(dbUsers.map((u) => u.email));
+                        const presetOnly = mergedUsers.filter((u) => !seen.has(u.email));
+                        mergedUsers = [...dbUsers, ...presetOnly];
+                    }
+
+                    renderAdminUsersList(mergedUsers);
+                } catch (err) {
+                    console.error('Erro ao carregar usuários do admin:', err);
+                    if (adminUsersList) {
+                        adminUsersList.innerHTML = '<p class="text-xs text-red-600 text-center py-4">Erro ao carregar usuários.</p>';
+                    }
+                }
+            };
+
+            const updateAdminUser = async (id, patch) => {
+                if (!currentUserAuth?.isAdmin || !auth?.currentUser) return;
+                try {
+                    if (adminUsersServerDb) {
+                        const idToken = await auth.currentUser.getIdToken();
+                        const res = await fetch('/api/admin/users', {
+                            method: 'PATCH',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                Authorization: `Bearer ${idToken}`
+                            },
+                            body: JSON.stringify({ id, ...patch })
+                        });
+                        if (!res.ok) {
+                            const data = await res.json().catch(() => ({}));
+                            throw new Error(data.error || 'Falha ao atualizar usuário.');
+                        }
+                    } else if (tursoClient) {
+                        if (patch.role !== undefined) {
+                            await tursoClient.execute({
+                                sql: 'UPDATE authorized_users SET role = ? WHERE id = ?',
+                                args: [patch.role, id]
+                            });
+                        }
+                        if (patch.active !== undefined) {
+                            await tursoClient.execute({
+                                sql: 'UPDATE authorized_users SET active = ? WHERE id = ?',
+                                args: [patch.active ? 1 : 0, id]
+                            });
+                        }
+                    }
+                    await loadAdminUsers();
+                } catch (err) {
+                    setAdminFeedback(err.message || 'Erro ao atualizar usuário.', true);
+                }
+            };
+
+            const deleteAdminUser = async (userRow) => {
+                if (!currentUserAuth?.isAdmin || !auth?.currentUser) return;
+                if (!confirm(`Remover autorização de "${userRow.displayName}" (${userRow.email})?`)) return;
+                try {
+                    if (adminUsersServerDb) {
+                        const idToken = await auth.currentUser.getIdToken();
+                        const res = await fetch('/api/admin/users', {
+                            method: 'DELETE',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                Authorization: `Bearer ${idToken}`
+                            },
+                            body: JSON.stringify({ id: userRow.id })
+                        });
+                        if (!res.ok) {
+                            const data = await res.json().catch(() => ({}));
+                            throw new Error(data.error || 'Falha ao remover usuário.');
+                        }
+                    } else if (tursoClient) {
+                        await tursoClient.execute({
+                            sql: 'DELETE FROM authorized_users WHERE id = ?',
+                            args: [userRow.id]
+                        });
+                    }
+                    setAdminFeedback(`Acesso de ${userRow.displayName} removido.`);
+                    await loadAdminUsers();
+                } catch (err) {
+                    setAdminFeedback(err.message || 'Erro ao remover usuário.', true);
+                }
+            };
+
+            openAdminBtn?.addEventListener('click', () => {
+                if (!currentUserAuth?.isAdmin) return;
+                adminPanelModal?.classList.remove('hidden');
+                loadAdminUsers();
+            });
+            adminPanelClose?.addEventListener('click', () => {
+                adminPanelModal?.classList.add('hidden');
+            });
+            adminPanelModal?.addEventListener('click', (e) => {
+                if (e.target === adminPanelModal) adminPanelModal.classList.add('hidden');
+            });
+
+            adminAddUserForm?.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                if (!currentUserAuth?.isAdmin || !auth?.currentUser) return;
+                const displayName = adminUserNameInput.value.trim();
+                const rawEmail = adminUserEmailInput.value.trim();
+                const role = adminUserRoleSelect.value;
+                if (!displayName) return;
+
+                adminAddUserBtn.disabled = true;
+                try {
+                    if (adminUsersServerDb) {
+                        const idToken = await auth.currentUser.getIdToken();
+                        const res = await fetch('/api/admin/users', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                Authorization: `Bearer ${idToken}`
+                            },
+                            body: JSON.stringify({ displayName, email: rawEmail, role })
+                        });
+                        const data = await res.json().catch(() => ({}));
+                        if (!res.ok) throw new Error(data.error || 'Erro ao autorizar usuário.');
+                    } else if (tursoClient) {
+                        const email = resolveEmailFromInput(displayName, rawEmail);
+                        if (!email || !email.includes('@')) {
+                            throw new Error('Informe um nome ou e-mail válido.');
+                        }
+                        const existing = await tursoClient.execute({
+                            sql: 'SELECT id FROM authorized_users WHERE lower(email) = ? LIMIT 1',
+                            args: [email]
+                        });
+                        if (existing.rows.length > 0) {
+                            throw new Error('Já existe um usuário pré-cadastrado com este e-mail/identificador.');
+                        }
+                        const normalizedName = normalizeText(displayName);
+                        const username = toUsernameSlug(rawEmail && !rawEmail.includes('@') ? rawEmail : displayName);
+                        await tursoClient.execute({
+                            sql: `INSERT INTO authorized_users
+                                  (display_name, normalized_name, email, username, role, active, registered, created_by)
+                                  VALUES (?, ?, ?, ?, ?, 1, 0, ?)`,
+                            args: [displayName, normalizedName, email, username, role, currentUserAuth.email || 'admin']
+                        });
+                    }
+                    adminAddUserForm.reset();
+                    setAdminFeedback(`"${displayName}" autorizado! Já pode criar conta na tela inicial.`);
+                    await loadAdminUsers();
+                } catch (err) {
+                    setAdminFeedback(err.message || 'Erro ao autorizar usuário.', true);
+                } finally {
+                    adminAddUserBtn.disabled = false;
+                }
+            });
+
+            adminCopyPresetBtn?.addEventListener('click', async () => {
+                const value = adminVercelPresetValue?.value || '';
+                if (!value) {
+                    setAdminFeedback('Nenhum usuário ativo para copiar.', true);
+                    return;
+                }
+                try {
+                    await navigator.clipboard.writeText(value);
+                    const original = adminCopyPresetBtn.textContent;
+                    adminCopyPresetBtn.textContent = 'Copiado!';
+                    setTimeout(() => { adminCopyPresetBtn.textContent = original; }, 1800);
+                } catch (_) {
+                    adminVercelPresetValue?.select();
+                    document.execCommand('copy');
+                }
+            });
 
             const closeDeleteScaleModal = () => {
                 deleteScaleModal.classList.add('hidden');
@@ -2540,6 +3254,9 @@
                 const user = auth.currentUser;
                 if (!user || user.isAnonymous || !user.email) {
                     throw new Error('Faça login para excluir escalas.');
+                }
+                if (!canEditSchedule()) {
+                    throw new Error('Sua conta é apenas de visualização. Solicite permissão ao administrador.');
                 }
                 const credential = EmailAuthProvider.credential(user.email, password);
                 await reauthenticateWithCredential(user, credential);
@@ -2599,7 +3316,7 @@
             });
             
             addBlockButton.addEventListener('click', async () => {
-                if (scheduleTypeSelect.value !== 'extraordinaria_viagem') return;
+                if (scheduleTypeSelect.value !== 'extraordinaria_viagem' || !canEditSchedule()) return;
                 const start = blockStartInput.value;
                 const end = blockEndInput.value;
                 if (!start || !end) {
@@ -2618,7 +3335,7 @@
             });
 
             clearViagemButton.addEventListener('click', async () => {
-                if (scheduleTypeSelect.value !== 'extraordinaria_viagem') return;
+                if (scheduleTypeSelect.value !== 'extraordinaria_viagem' || !canEditSchedule()) return;
                 if (!confirm('Limpar todas as datas e agentes desta escala de viagem?')) return;
                 viagemDates = [];
                 await saveScheduleData({ silent: true, schedule: {}, teams: {}, allowEmptyOverwrite: true });
@@ -2674,10 +3391,9 @@
                 try {
                     const userCredential = await signInWithEmailAndPassword(auth, username, password);
                     console.log("Login (não-anônimo) bem-sucedido:", userCredential.user.uid);
-                    
-                    enableEditing();
+
+                    applyUserRoleUI();
                     resetSessionTimer();
-                    // O calendário pode ter sido carregado como anônimo: recarrega com a sessão completa
                     handleDateChange();
                     loginModal.classList.add('hidden');
                     loginError.classList.add('hidden');
@@ -2786,10 +3502,10 @@
                         return;
                     }
 
-                    if (auth.currentUser.isAnonymous) {
+                    if (!canEditSchedule()) {
                         if (!silent) {
-                            console.error("Save blocked: User is anonymous. Please log in.");
-                            alert("Erro: Você está em modo de leitura. Faça login para salvar.");
+                            console.error("Save blocked: User does not have edit permission.");
+                            alert("Erro: Sua conta é apenas de visualização. Solicite permissão de editor ao administrador.");
                         }
                         return;
                     }
@@ -3449,7 +4165,7 @@
                         isLoadingSchedule = false;
                         updateSummary();
                     }
-                    if (auth && auth.currentUser && !auth.currentUser.isAnonymous) {
+                    if (canEditSchedule()) {
                         enableEditing();
                     } else {
                         disableEditing();
@@ -3585,7 +4301,7 @@
                     updateSummary();
                 }
 
-                if (auth && auth.currentUser && !auth.currentUser.isAnonymous) {
+                if (canEditSchedule()) {
                     enableEditing();
                 } else {
                     disableEditing();
@@ -3721,7 +4437,17 @@
             yearSelect.addEventListener('change', handleHeaderPeriodChange);
             scheduleTypeSelect.addEventListener('change', handleHeaderPeriodChange);
             
-            initialize(); 
+            readyCallback = () => {
+                applyUserRoleUI();
+                resetSessionTimer();
+                handleDateChange();
+                refreshVisiblePastScalesList();
+                checkLatestFile();
+                refreshBackupStatus();
+            };
+
+            initialize();
+            readyCallback();
         };
 
         const main = async () => {
@@ -3734,29 +4460,233 @@
                   appId: "1:1084570993293:web:cab3627f9527b55da198c4"
                 };
 
+            const authGate = document.getElementById('auth-gate');
+            const authGateLoading = document.getElementById('auth-gate-loading');
+            const authGateCard = document.getElementById('auth-gate-card');
+            const appShell = document.getElementById('app-shell');
+            const gateTabLogin = document.getElementById('gate-tab-login');
+            const gateTabRegister = document.getElementById('gate-tab-register');
+            const gateLoginForm = document.getElementById('gate-login-form');
+            const gateRegisterForm = document.getElementById('gate-register-form');
+            const gateLoginIdentifier = document.getElementById('gate-login-identifier');
+            const gateLoginPassword = document.getElementById('gate-login-password');
+            const gateLoginFeedback = document.getElementById('gate-login-feedback');
+            const gateLoginSubmit = document.getElementById('gate-login-submit');
+            const gateForgotBtn = document.getElementById('gate-forgot-password-btn');
+            const gateRegisterIdentifier = document.getElementById('gate-register-identifier');
+            const gateRegisterPassword = document.getElementById('gate-register-password');
+            const gateRegisterConfirm = document.getElementById('gate-register-confirm');
+            const gateRegisterFeedback = document.getElementById('gate-register-feedback');
+            const gateRegisterSubmit = document.getElementById('gate-register-submit');
+
+            const setGateFeedback = (el, msg, type = 'error') => {
+                if (!el) return;
+                if (!msg) {
+                    el.classList.add('hidden');
+                    el.textContent = '';
+                    return;
+                }
+                el.textContent = msg;
+                el.className = type === 'success'
+                    ? 'text-xs sm:text-sm text-center rounded-lg px-3 py-2 bg-emerald-50 text-emerald-800 border border-emerald-200'
+                    : 'text-xs sm:text-sm text-center rounded-lg px-3 py-2 bg-red-50 text-red-700 border border-red-200';
+            };
+
+            const switchGateTab = (mode) => {
+                const isLogin = mode !== 'register';
+                gateLoginForm.classList.toggle('hidden', !isLogin);
+                gateRegisterForm.classList.toggle('hidden', isLogin);
+                gateTabLogin.setAttribute('aria-selected', isLogin ? 'true' : 'false');
+                gateTabRegister.setAttribute('aria-selected', !isLogin ? 'true' : 'false');
+                gateTabLogin.className = isLogin
+                    ? 'min-h-[40px] px-3 py-1.5 text-sm font-semibold rounded-md bg-white text-slate-900 shadow-sm transition-colors'
+                    : 'min-h-[40px] px-3 py-1.5 text-sm font-medium rounded-md text-slate-600 hover:text-slate-900 transition-colors';
+                gateTabRegister.className = !isLogin
+                    ? 'min-h-[40px] px-3 py-1.5 text-sm font-semibold rounded-md bg-white text-slate-900 shadow-sm transition-colors'
+                    : 'min-h-[40px] px-3 py-1.5 text-sm font-medium rounded-md text-slate-600 hover:text-slate-900 transition-colors';
+                setGateFeedback(gateLoginFeedback, '');
+                setGateFeedback(gateRegisterFeedback, '');
+            };
+
+            gateTabLogin?.addEventListener('click', () => switchGateTab('login'));
+            gateTabRegister?.addEventListener('click', () => switchGateTab('register'));
+
+            const showAuthGate = (errorMsg = '') => {
+                appShell?.classList.add('hidden');
+                authGate?.classList.remove('hidden');
+                authGateLoading?.classList.add('hidden');
+                authGateCard?.classList.remove('hidden');
+                if (errorMsg) {
+                    switchGateTab('login');
+                    setGateFeedback(gateLoginFeedback, errorMsg, 'error');
+                }
+            };
+
+            const showAppShell = () => {
+                authGate?.classList.add('hidden');
+                appShell?.classList.remove('hidden');
+            };
+
+            initTurso();
+
             try {
                 const app = initializeApp(firebaseConfig);
                 db = getFirestore(app);
                 auth = getAuth(app);
                 if (DEBUG) setLogLevel('Debug');
 
-                onAuthStateChanged(auth, user => {
-                    if (user) {
-                        debugLog('Autenticado, UID:', user.uid, user.isAnonymous ? '(anônimo)' : '(sessão completa)');
+                gateLoginForm?.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    setGateFeedback(gateLoginFeedback, '');
+                    const identifier = gateLoginIdentifier.value.trim();
+                    const password = gateLoginPassword.value;
+                    if (!identifier || !password) return;
+
+                    gateLoginSubmit.disabled = true;
+                    gateLoginSubmit.textContent = 'Entrando…';
+                    try {
+                        const lookup = await resolveRegistrationAccess(identifier);
+                        const emailToLogin = lookup.email || resolveEmailFromInput(identifier, '');
+                        if (!emailToLogin) {
+                            throw new Error('Informe um nome, usuário ou e-mail válido.');
+                        }
+                        if (lookup.found && lookup.blocked) {
+                            throw new Error('Seu acesso foi bloqueado pelo administrador.');
+                        }
+                        await signInWithEmailAndPassword(auth, emailToLogin, password);
+                        gateLoginForm.reset();
+                    } catch (error) {
+                        let msg = error.message || 'Não foi possível entrar.';
+                        if (error.code === 'auth/invalid-email') {
+                            msg = 'Nome ou e-mail inválido.';
+                        } else if (
+                            error.code === 'auth/invalid-credential' ||
+                            error.code === 'auth/wrong-password' ||
+                            error.code === 'auth/user-not-found'
+                        ) {
+                            msg = 'Usuário ou senha inválidos.';
+                        } else if (error.code === 'auth/too-many-requests') {
+                            msg = 'Muitas tentativas seguidas. Aguarde alguns minutos.';
+                        }
+                        setGateFeedback(gateLoginFeedback, msg, 'error');
+                    } finally {
+                        gateLoginSubmit.disabled = false;
+                        gateLoginSubmit.textContent = 'Entrar na Escala';
+                    }
+                });
+
+                gateForgotBtn?.addEventListener('click', async () => {
+                    setGateFeedback(gateLoginFeedback, '');
+                    const identifier = gateLoginIdentifier.value.trim();
+                    if (!identifier) {
+                        setGateFeedback(gateLoginFeedback, 'Digite seu e-mail acima para recuperar a senha.', 'error');
+                        return;
+                    }
+                    try {
+                        const lookup = await resolveRegistrationAccess(identifier);
+                        const email = lookup.email || resolveEmailFromInput(identifier, '');
+                        if (!email || email.endsWith(`@${SHORT_EMAIL_DOMAIN}`)) {
+                            setGateFeedback(
+                                gateLoginFeedback,
+                                'Acessos apenas por nome não possuem e-mail de recuperação. Peça ao administrador para verificar seu cadastro.',
+                                'error'
+                            );
+                            return;
+                        }
+                        await sendPasswordResetEmail(auth, email);
+                        setGateFeedback(gateLoginFeedback, `E-mail de redefinição enviado para ${email}.`, 'success');
+                    } catch (error) {
+                        setGateFeedback(gateLoginFeedback, error.message || 'Erro ao enviar redefinição de senha.', 'error');
+                    }
+                });
+
+                gateRegisterForm?.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    setGateFeedback(gateRegisterFeedback, '');
+                    const identifier = gateRegisterIdentifier.value.trim();
+                    const password = gateRegisterPassword.value;
+                    const confirm = gateRegisterConfirm.value;
+
+                    if (password.length < 6) {
+                        setGateFeedback(gateRegisterFeedback, 'A senha precisa ter pelo menos 6 caracteres.', 'error');
+                        return;
+                    }
+                    if (password !== confirm) {
+                        setGateFeedback(gateRegisterFeedback, 'As senhas não conferem.', 'error');
+                        return;
+                    }
+
+                    gateRegisterSubmit.disabled = true;
+                    gateRegisterSubmit.textContent = 'Criando conta…';
+                    try {
+                        const lookup = await resolveRegistrationAccess(identifier);
+                        if (!lookup.found) {
+                            throw new Error('Nome ou e-mail não está pré-cadastrado pelo administrador.');
+                        }
+                        if (lookup.blocked || !lookup.allowed) {
+                            throw new Error('Este acesso foi bloqueado pelo administrador.');
+                        }
+                        pendingMarkRegistered = true;
+                        await createUserWithEmailAndPassword(auth, lookup.email, password);
+                        gateRegisterForm.reset();
+                    } catch (error) {
+                        pendingMarkRegistered = false;
+                        let msg = error.message || 'Não foi possível criar a conta.';
+                        if (error.code === 'auth/email-already-in-use') {
+                            msg = 'Esta conta já foi criada. Use a aba Entrar com sua senha.';
+                        } else if (error.code === 'auth/weak-password') {
+                            msg = 'Escolha uma senha mais forte (mínimo 6 caracteres).';
+                        } else if (error.code === 'auth/operation-not-allowed') {
+                            msg = 'Cadastro por e-mail/senha não habilitado no Firebase Auth.';
+                        }
+                        setGateFeedback(gateRegisterFeedback, msg, 'error');
+                    } finally {
+                        gateRegisterSubmit.disabled = false;
+                        gateRegisterSubmit.textContent = 'Criar Conta e Entrar';
+                    }
+                });
+
+                onAuthStateChanged(auth, async (user) => {
+                    if (!user) {
+                        currentUserAuth = null;
+                        userId = null;
+                        const msg = pendingGateMessage;
+                        pendingGateMessage = '';
+                        showAuthGate(msg);
+                        return;
+                    }
+
+                    if (user.isAnonymous) {
+                        await signOut(auth).catch(() => {});
+                        showAuthGate('');
+                        return;
+                    }
+
+                    authGateLoading?.classList.remove('hidden');
+                    authGateCard?.classList.add('hidden');
+
+                    try {
+                        const authInfo = await verifyCurrentSessionAuthorization(user);
+                        if (!authInfo.authorized) {
+                            pendingGateMessage = 'Seu usuário não está autorizado ou teve o acesso removido pelo administrador.';
+                            await signOut(auth).catch(() => {});
+                            return;
+                        }
+
+                        currentUserAuth = authInfo;
                         userId = user.uid;
-                        
-                        initializeAppLogic(); 
-                        
-                    } else {
-                        debugLog('Sem usuário; tentando login anônimo…');
-                        signInAnonymously(auth).catch(anonError => {
-                            console.error("Login anônimo falhou:", anonError);
-                        });
+                        showAppShell();
+                        initializeAppLogic();
+                    } catch (err) {
+                        console.error('Erro ao validar sessão:', err);
+                        pendingGateMessage = 'Não foi possível validar sua autorização. Tente entrar novamente.';
+                        await signOut(auth).catch(() => {});
                     }
                 });
 
             } catch (error) {
                 console.error("Inicialização do Firebase falhou:", error);
+                showAuthGate('Erro ao inicializar autenticação.');
             }
         };
 
