@@ -330,6 +330,7 @@
         #delete-scale-modal,
         #backup-restore-modal,
         #utilities-modal,
+        #import-ia-modal,
         #admin-panel-modal {
             background-color: rgba(15, 23, 42, 0.55);
             backdrop-filter: blur(2px);
@@ -646,7 +647,7 @@
             }
 
             /* 1. Oculta os elementos principais da UI do layout */
-            #app-topbar, #mobile-bottom-nav, main, #delete-scale-modal, #backup-restore-modal, #utilities-modal {
+            #app-topbar, #mobile-bottom-nav, main, #delete-scale-modal, #backup-restore-modal, #utilities-modal, #import-ia-modal {
                 display: none !important;
             }
 
@@ -1056,6 +1057,51 @@
     </div>
 
     <!-- Modal de recuperação de backup -->
+    <!-- Modal: importar escala com IA -->
+    <div id="import-ia-modal" class="fixed inset-0 z-50 flex items-end sm:items-center justify-center hidden p-0 sm:p-4">
+        <div class="bg-white rounded-t-2xl sm:rounded-2xl shadow-xl w-full max-w-2xl max-h-[min(92dvh,100vh)] overflow-y-auto overscroll-contain">
+            <div class="sticky top-0 z-10 bg-white border-b border-slate-200 px-5 py-4 flex items-center justify-between">
+                <div>
+                    <h2 class="text-lg font-bold text-slate-900">Importar escala com IA</h2>
+                    <p id="import-ia-period" class="text-xs text-slate-500"></p>
+                </div>
+                <button type="button" id="import-ia-close" class="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900" aria-label="Fechar">&times;</button>
+            </div>
+
+            <div id="import-ia-step-upload" class="p-5 space-y-4">
+                <p class="text-sm text-slate-600">Envie o PDF (ou uma foto) da escala. A IA sugere o preenchimento e <strong>você confere antes de aplicar</strong>; nada é salvo sem sua confirmação.</p>
+                <div>
+                    <label for="import-ia-file" class="block text-sm font-medium text-slate-700 mb-1">Arquivo (PDF, PNG ou JPG)</label>
+                    <input type="file" id="import-ia-file" accept="application/pdf,image/png,image/jpeg" class="block w-full text-sm text-slate-700 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-slate-100 file:text-slate-800 file:font-semibold hover:file:bg-slate-200">
+                </div>
+                <label class="flex items-start gap-2 text-sm text-slate-700">
+                    <input type="checkbox" id="import-ia-force-image" class="mt-0.5">
+                    <span>Ler como imagem <span class="text-slate-500">(use se o resultado vier errado ou o PDF for escaneado/foto)</span></span>
+                </label>
+                <p id="import-ia-status" class="text-sm text-center hidden rounded-lg px-3 py-2"></p>
+                <div class="flex gap-2">
+                    <button type="button" id="import-ia-cancel" class="flex-1 min-h-[44px] py-2 px-4 rounded-lg font-semibold border border-slate-300 text-slate-700 hover:bg-slate-50 text-sm">Cancelar</button>
+                    <button type="button" id="import-ia-run" class="flex-1 min-h-[44px] py-2 px-4 rounded-lg font-semibold bg-indigo-600 text-white hover:bg-indigo-700 text-sm">Ler escala</button>
+                </div>
+            </div>
+
+            <div id="import-ia-step-preview" class="p-5 space-y-4 hidden">
+                <p class="text-sm text-slate-600">Confira e corrija se precisar. Só as linhas marcadas serão aplicadas.</p>
+                <ul id="import-ia-warnings" class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 space-y-1 hidden"></ul>
+                <label class="flex items-center gap-2 text-sm text-slate-700">
+                    <input type="checkbox" id="import-ia-overwrite">
+                    <span>Sobrescrever dias que já têm agentes</span>
+                </label>
+                <div id="import-ia-rows" class="space-y-1.5 max-h-80 overflow-y-auto pr-0.5"></div>
+                <p id="import-ia-summary" class="text-xs text-slate-500"></p>
+                <div class="flex gap-2">
+                    <button type="button" id="import-ia-back" class="flex-1 min-h-[44px] py-2 px-4 rounded-lg font-semibold border border-slate-300 text-slate-700 hover:bg-slate-50 text-sm">Voltar</button>
+                    <button type="button" id="import-ia-apply" class="flex-1 min-h-[44px] py-2 px-4 rounded-lg font-semibold bg-emerald-600 text-white hover:bg-emerald-700 text-sm">Aplicar na escala</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div id="backup-restore-modal" class="fixed inset-0 z-50 flex items-end sm:items-center justify-center hidden p-0 sm:p-4">
         <div class="bg-white rounded-t-2xl sm:rounded-2xl shadow-xl p-6 sm:p-8 w-full max-w-lg max-h-[min(90dvh,100vh)] overflow-y-auto overscroll-contain">
             <div class="w-10 h-1 bg-slate-300 rounded-full mx-auto mb-4 sm:hidden"></div>
@@ -1177,6 +1223,10 @@
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2 shrink-0">
+                    <button type="button" id="open-import-ia-btn" class="hidden inline-flex min-h-[44px] md:min-h-[38px] items-center justify-center gap-2 px-3.5 py-1.5 bg-indigo-600 text-white text-xs sm:text-sm font-semibold rounded-lg hover:bg-indigo-700 transition-colors whitespace-nowrap touch-manipulation" title="Preencher a escala a partir de um PDF ou foto">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"></path><path d="M19 15l.7 1.8L21.5 17.5l-1.8.7L19 20l-.7-1.8-1.8-.7 1.8-.7z"></path></svg>
+                        <span>Importar com IA</span>
+                    </button>
                     <button type="button" id="open-utilities-btn" class="inline-flex min-h-[44px] md:min-h-[38px] items-center justify-center gap-2 px-3.5 py-1.5 bg-white border border-slate-300 text-slate-700 text-xs sm:text-sm font-semibold rounded-lg hover:bg-slate-50 transition-colors whitespace-nowrap touch-manipulation">
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
                         <span>Arquivos &amp; Backup</span>
@@ -1982,6 +2032,7 @@
                 if (e.key !== 'Escape') return;
                 utilitiesModal?.classList.add('hidden');
                 adminPanelModal?.classList.add('hidden');
+                document.getElementById('import-ia-modal')?.classList.add('hidden');
                 backupRestoreModal.classList.add('hidden');
                 closeDeleteScaleModal();
             });
@@ -2596,6 +2647,7 @@
                 
                 document.getElementById('turso-upload-container').classList.remove('hidden');
                 backupActions?.classList.remove('hidden');
+                document.getElementById('open-import-ia-btn')?.classList.remove('hidden');
                 
                 const isViagem = scheduleTypeSelect.value === 'extraordinaria_viagem';
                 calendarTable?.classList.toggle('calendar-readonly', !isViagem);
@@ -2623,6 +2675,7 @@
                 
                 document.getElementById('turso-upload-container').classList.add('hidden');
                 backupActions?.classList.add('hidden');
+                document.getElementById('open-import-ia-btn')?.classList.add('hidden');
                 calendarTable?.classList.add('calendar-readonly');
                 
                 addBlockButton.disabled = true;
@@ -3102,6 +3155,331 @@
                 selectElement.style.width = `${tempSpan.offsetWidth + 5}px`;
                 document.body.removeChild(tempSpan);
             };
+
+            // --- Importar escala com IA (PDF/foto → prévia → aplicar) ---
+            const PDFJS_URL = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs';
+            const PDFJS_WORKER_URL = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs';
+            const IMPORT_MAX_PAGES = 5;
+            const IMPORT_MAX_BODY_CHARS = 4_000_000; // a Vercel recusa corpos acima de ~4,5 MB
+            const IMPORT_MAX_FILE_BYTES = 15 * 1024 * 1024;
+
+            const importModal = document.getElementById('import-ia-modal');
+            const importOpenBtn = document.getElementById('open-import-ia-btn');
+            const importStepUpload = document.getElementById('import-ia-step-upload');
+            const importStepPreview = document.getElementById('import-ia-step-preview');
+            const importFileInput = document.getElementById('import-ia-file');
+            const importForceImage = document.getElementById('import-ia-force-image');
+            const importStatus = document.getElementById('import-ia-status');
+            const importRunBtn = document.getElementById('import-ia-run');
+            const importPeriodLabel = document.getElementById('import-ia-period');
+            const importWarnings = document.getElementById('import-ia-warnings');
+            const importOverwrite = document.getElementById('import-ia-overwrite');
+            const importRows = document.getElementById('import-ia-rows');
+            const importSummary = document.getElementById('import-ia-summary');
+            let importPdfjs = null;
+            let importResult = null;
+
+            const setImportStatus = (msg, type = 'info') => {
+                if (!msg) { importStatus.classList.add('hidden'); importStatus.textContent = ''; return; }
+                importStatus.textContent = msg;
+                importStatus.className = 'text-sm text-center rounded-lg px-3 py-2 ' + (
+                    type === 'error' ? 'bg-red-50 text-red-700 border border-red-200'
+                        : 'bg-slate-50 text-slate-700 border border-slate-200');
+            };
+
+            const loadPdfjs = async () => {
+                if (importPdfjs) return importPdfjs;
+                const lib = await import(PDFJS_URL);
+                lib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER_URL;
+                importPdfjs = lib;
+                return lib;
+            };
+
+            // Reconstrói as linhas de uma página a partir das posições do texto (mantém a estrutura de tabela).
+            const extractPageText = async (page) => {
+                const content = await page.getTextContent();
+                const rows = new Map();
+                content.items.forEach((item) => {
+                    if (!item.str || !item.str.trim()) return;
+                    const y = Math.round(item.transform[5] / 4);
+                    if (!rows.has(y)) rows.set(y, []);
+                    rows.get(y).push({ x: item.transform[4], str: item.str.trim(), w: item.width || 0 });
+                });
+                return [...rows.entries()]
+                    .sort((a, b) => b[0] - a[0])
+                    .map(([, cells]) => {
+                        cells.sort((a, b) => a.x - b.x);
+                        let line = '';
+                        let lastEnd = null;
+                        cells.forEach((c) => {
+                            line += (lastEnd !== null && c.x - lastEnd > 12 ? ' | ' : (line ? ' ' : '')) + c.str;
+                            lastEnd = c.x + c.w;
+                        });
+                        return line;
+                    })
+                    .join('\n');
+            };
+
+            const canvasToJpeg = (canvas, quality) => canvas.toDataURL('image/jpeg', quality);
+
+            const renderPdfPagesToImages = async (pdf, pageCount) => {
+                const images = [];
+                for (let n = 1; n <= pageCount; n++) {
+                    const page = await pdf.getPage(n);
+                    const base = page.getViewport({ scale: 1 });
+                    const scale = Math.min(2, 1600 / Math.max(base.width, base.height));
+                    const viewport = page.getViewport({ scale });
+                    const canvas = document.createElement('canvas');
+                    canvas.width = Math.round(viewport.width);
+                    canvas.height = Math.round(viewport.height);
+                    await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+                    images.push(canvasToJpeg(canvas, 0.82));
+                }
+                return images;
+            };
+
+            const imageFileToJpeg = (file) => new Promise((resolve, reject) => {
+                const url = URL.createObjectURL(file);
+                const img = new Image();
+                img.onload = () => {
+                    const scale = Math.min(1, 1800 / Math.max(img.width, img.height));
+                    const canvas = document.createElement('canvas');
+                    canvas.width = Math.round(img.width * scale);
+                    canvas.height = Math.round(img.height * scale);
+                    const ctx = canvas.getContext('2d');
+                    ctx.fillStyle = '#fff';
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    URL.revokeObjectURL(url);
+                    resolve(canvasToJpeg(canvas, 0.85));
+                };
+                img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Não consegui abrir a imagem.')); };
+                img.src = url;
+            });
+
+            /** Devolve { text } ou { images } conforme o arquivo. */
+            const prepareImportPayload = async (file, forceImage) => {
+                if (file.size > IMPORT_MAX_FILE_BYTES) throw new Error('Arquivo muito grande (máx. 15 MB).');
+                if (file.type.startsWith('image/')) {
+                    return { images: [await imageFileToJpeg(file)], note: 'imagem' };
+                }
+                if (file.type !== 'application/pdf' && !/\.pdf$/i.test(file.name)) {
+                    throw new Error('Envie um PDF, PNG ou JPG.');
+                }
+                const pdfjs = await loadPdfjs();
+                const pdf = await pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
+                const pageCount = Math.min(pdf.numPages, IMPORT_MAX_PAGES);
+                const truncated = pdf.numPages > IMPORT_MAX_PAGES;
+
+                if (!forceImage) {
+                    const parts = [];
+                    for (let n = 1; n <= pageCount; n++) parts.push(await extractPageText(await pdf.getPage(n)));
+                    const text = parts.join('\n\n--- página ---\n\n').trim();
+                    if (text.length >= 60 * pageCount) return { text, note: truncated ? `só as ${IMPORT_MAX_PAGES} primeiras páginas` : '' };
+                }
+                const images = await renderPdfPagesToImages(pdf, pageCount);
+                return { images, note: truncated ? `só as ${IMPORT_MAX_PAGES} primeiras páginas` : '' };
+            };
+
+            const gridCellsFor = (date) =>
+                [...calendarBody.querySelectorAll(`.agent-name-input[data-date="${date}"]`)]
+                    .sort((a, b) => Number(a.dataset.index) - Number(b.dataset.index));
+
+            const formatBR = (iso) => {
+                const [y, m, d] = iso.split('-').map(Number);
+                const wd = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'][new Date(y, m - 1, d).getDay()];
+                return `${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')} ${wd}`;
+            };
+
+            const buildNameSelect = (value) => {
+                const sel = document.createElement('select');
+                sel.className = 'min-h-[34px] px-2 py-1 border border-slate-300 rounded-md bg-white text-xs font-medium text-slate-800';
+                const blank = document.createElement('option');
+                blank.value = '';
+                sel.appendChild(blank);
+                ALLOWED_NAMES.filter((n) => n !== 'ESCALA').forEach((n) => {
+                    const o = document.createElement('option');
+                    o.value = n;
+                    o.textContent = n;
+                    sel.appendChild(o);
+                });
+                sel.value = value || '';
+                return sel;
+            };
+
+            const updateImportSummary = () => {
+                const rows = [...importRows.querySelectorAll('[data-import-row]')];
+                const checked = rows.filter((r) => r.querySelector('input[type=checkbox]').checked && !r.querySelector('input[type=checkbox]').disabled);
+                importSummary.textContent = `${checked.length} de ${rows.length} dia(s) serão aplicados.`;
+                document.getElementById('import-ia-apply').disabled = checked.length === 0;
+            };
+
+            const renderImportPreview = (result) => {
+                importRows.replaceChildren();
+                const dates = Object.keys(result.days).sort();
+                dates.forEach((date) => {
+                    const cells = gridCellsFor(date);
+                    const imported = result.days[date];
+                    const current = cells.map((c) => c.value);
+                    const hasCurrent = current.some(Boolean);
+                    const same = cells.length >= 2 && current[0] === imported[0] && current[1] === imported[1];
+
+                    let status = 'novo';
+                    if (cells.length === 0) status = 'fora';
+                    else if (same) status = 'igual';
+                    else if (hasCurrent) status = 'conflito';
+
+                    const row = document.createElement('div');
+                    row.dataset.importRow = date;
+                    row.dataset.status = status;
+                    row.className = 'flex flex-wrap items-center gap-2 p-2 border border-slate-200 rounded-lg bg-white';
+
+                    const check = document.createElement('input');
+                    check.type = 'checkbox';
+                    check.checked = status === 'novo';
+                    check.disabled = status === 'fora' || status === 'igual';
+                    check.addEventListener('change', updateImportSummary);
+
+                    const label = document.createElement('span');
+                    label.className = 'w-20 text-xs font-bold text-slate-800 tabular-nums';
+                    label.textContent = formatBR(date);
+
+                    const sel0 = buildNameSelect(imported[0]);
+                    const sel1 = buildNameSelect(imported[1]);
+                    sel0.dataset.slot = '0';
+                    sel1.dataset.slot = '1';
+
+                    const badge = document.createElement('span');
+                    badge.className = 'text-[11px] font-semibold ' + ({
+                        novo: 'text-emerald-700', igual: 'text-slate-500', conflito: 'text-amber-700', fora: 'text-red-600'
+                    }[status]);
+                    badge.textContent = {
+                        novo: 'novo',
+                        igual: 'já está igual',
+                        conflito: `já tem: ${current.filter(Boolean).join(' / ') || '—'}`,
+                        fora: 'fora do calendário exibido'
+                    }[status];
+
+                    row.append(check, label, sel0, sel1, badge);
+                    importRows.appendChild(row);
+                });
+
+                importWarnings.replaceChildren();
+                (result.warnings || []).forEach((w) => {
+                    const li = document.createElement('li');
+                    li.textContent = w;
+                    importWarnings.appendChild(li);
+                });
+                importWarnings.classList.toggle('hidden', !(result.warnings || []).length);
+                importOverwrite.checked = false;
+                updateImportSummary();
+            };
+
+            importOverwrite?.addEventListener('change', () => {
+                importRows.querySelectorAll('[data-import-row][data-status="conflito"]').forEach((row) => {
+                    row.querySelector('input[type=checkbox]').checked = importOverwrite.checked;
+                });
+                updateImportSummary();
+            });
+
+            const openImportModal = () => {
+                if (!canEditSchedule()) return;
+                const monthLabel = monthSelect.options[monthSelect.selectedIndex]?.text || '';
+                const typeLabel = scheduleTypeSelect.options[scheduleTypeSelect.selectedIndex]?.text || '';
+                importPeriodLabel.textContent = `Destino: ${typeLabel} — ${monthLabel}/${yearSelect.value}`;
+                importFileInput.value = '';
+                importForceImage.checked = false;
+                setImportStatus('');
+                importStepPreview.classList.add('hidden');
+                importStepUpload.classList.remove('hidden');
+                importModal.classList.remove('hidden');
+            };
+            const closeImportModal = () => importModal.classList.add('hidden');
+
+            importOpenBtn?.addEventListener('click', openImportModal);
+            document.getElementById('import-ia-close')?.addEventListener('click', closeImportModal);
+            document.getElementById('import-ia-cancel')?.addEventListener('click', closeImportModal);
+            importModal?.addEventListener('click', (e) => { if (e.target === importModal) closeImportModal(); });
+            document.getElementById('import-ia-back')?.addEventListener('click', () => {
+                importStepPreview.classList.add('hidden');
+                importStepUpload.classList.remove('hidden');
+            });
+
+            importRunBtn?.addEventListener('click', async () => {
+                const file = importFileInput.files[0];
+                if (!file) { setImportStatus('Selecione um arquivo primeiro.', 'error'); return; }
+                importRunBtn.disabled = true;
+                try {
+                    setImportStatus('Lendo o arquivo…');
+                    const payload = await prepareImportPayload(file, importForceImage.checked);
+                    const size = (payload.text || '').length + (payload.images || []).reduce((n, u) => n + u.length, 0);
+                    if (size > IMPORT_MAX_BODY_CHARS) throw new Error('Arquivo pesado demais para enviar. Use menos páginas ou uma imagem menor.');
+
+                    // Intervalo real mostrado na tela (a escala ordinária vai do dia 16 ao 15, por exemplo).
+                    const gridDates = [...calendarBody.querySelectorAll('[data-date], [data-slot-date]')]
+                        .map((el) => el.dataset.date || el.dataset.slotDate)
+                        .filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d))
+                        .sort();
+                    const startDate = gridDates[0] || null;
+                    const endDate = gridDates[gridDates.length - 1] || null;
+
+                    setImportStatus(payload.images ? 'A IA está lendo a imagem… (pode levar alguns segundos)' : 'A IA está lendo a escala…');
+                    const result = await apiRequest('/api/ia/importar-escala', {
+                        method: 'POST',
+                        body: {
+                            year: parseInt(yearSelect.value, 10),
+                            month: parseInt(monthSelect.value, 10),
+                            scheduleType: scheduleTypeSelect.value,
+                            startDate,
+                            endDate,
+                            agents: ALLOWED_NAMES,
+                            text: payload.text,
+                            images: payload.images
+                        }
+                    });
+                    if (!result.days || Object.keys(result.days).length === 0) {
+                        setImportStatus('A IA não encontrou nenhum dia preenchido neste arquivo. Tente "Ler como imagem".', 'error');
+                        return;
+                    }
+                    importResult = result;
+                    if (payload.note) result.warnings = [...(result.warnings || []), `Lido apenas: ${payload.note}.`];
+                    renderImportPreview(result);
+                    setImportStatus('');
+                    importStepUpload.classList.add('hidden');
+                    importStepPreview.classList.remove('hidden');
+                } catch (error) {
+                    console.error('Importação por IA:', error);
+                    setImportStatus(error.message || 'Não foi possível ler a escala.', 'error');
+                } finally {
+                    importRunBtn.disabled = false;
+                }
+            });
+
+            document.getElementById('import-ia-apply')?.addEventListener('click', () => {
+                if (!canEditSchedule()) return;
+                let daysApplied = 0;
+                importRows.querySelectorAll('[data-import-row]').forEach((row) => {
+                    const check = row.querySelector('input[type=checkbox]');
+                    if (!check.checked || check.disabled) return;
+                    const cells = gridCellsFor(row.dataset.importRow);
+                    if (cells.length < 2) return;
+                    let touched = false;
+                    ['0', '1'].forEach((slot) => {
+                        const value = row.querySelector(`select[data-slot="${slot}"]`).value;
+                        const cell = cells[Number(slot)];
+                        if (!value || !cell || cell.value === value) return;
+                        cell.value = value;
+                        cell.dispatchEvent(new Event('change', { bubbles: true }));
+                        touched = true;
+                    });
+                    if (touched) daysApplied += 1;
+                });
+                closeImportModal();
+                importResult = null;
+                alert(daysApplied > 0
+                    ? `${daysApplied} dia(s) preenchido(s). A escala será salva automaticamente; confira o calendário.`
+                    : 'Nada foi alterado.');
+            });
 
             function collectScheduleFromDOM(bodyEl) {
                 const schedule = {};
