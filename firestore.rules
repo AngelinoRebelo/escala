@@ -1,0 +1,36 @@
+rules_version = '2';
+
+// Perfis vêm do servidor (/api/auth/session grava a custom claim "role" no login).
+// Requer FIREBASE_SERVICE_ACCOUNT configurada na Vercel ANTES de publicar estas regras.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function role() {
+      return request.auth != null && request.auth.token.role is string
+        ? request.auth.token.role
+        : '';
+    }
+    function canRead() {
+      return role() in ['viewer', 'editor', 'admin'];
+    }
+    function canEdit() {
+      return role() in ['editor', 'admin'];
+    }
+
+    // Escalas compartilhadas
+    match /schedules/{appId}/periods/{periodId} {
+      allow read: if canRead();
+      allow write: if canEdit();
+    }
+
+    // Caminho legado (somente leitura, para migração de escalas antigas)
+    match /artifacts/{appId}/users/{userId}/periods/{periodId} {
+      allow read: if canRead();
+      allow write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

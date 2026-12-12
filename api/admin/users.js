@@ -1,4 +1,6 @@
+import { isClaimsSyncEnabled, syncRoleClaim } from '../../lib/firebase-claims.js';
 import {
+    FIREBASE_PROJECT_ID,
     extractBearerToken,
     formatPresetUsersForVercel,
     getServerTursoClient,
@@ -36,6 +38,16 @@ async function requireAdmin(req, res) {
     }
 
     return { verified, authInfo };
+}
+
+async function syncClaimSafely(uid, role) {
+    if (!uid || !isClaimsSyncEnabled()) return;
+    try {
+        // currentRole desconhecido aqui: força a gravação.
+        await syncRoleClaim({ uid, projectId: FIREBASE_PROJECT_ID, currentRole: '__unknown__', desiredRole: role });
+    } catch (err) {
+        console.error('Erro ao atualizar perfil no Firebase:', err);
+    }
 }
 
 export default async function handler(req, res) {
@@ -156,7 +168,9 @@ export default async function handler(req, res) {
                 sql: 'SELECT * FROM authorized_users WHERE id = ? LIMIT 1',
                 args: [id]
             });
-            return res.status(200).json({ user: mapDbUserRow(updatedRes.rows[0]) });
+            const updatedUser = mapDbUserRow(updatedRes.rows[0]);
+            await syncClaimSafely(updatedUser.firebaseUid, updatedUser.active ? updatedUser.role : null);
+            return res.status(200).json({ user: updatedUser });
         }
 
         if (req.method === 'DELETE') {
@@ -165,10 +179,17 @@ export default async function handler(req, res) {
                 return res.status(400).json({ error: 'ID de usuário inválido.' });
             }
 
+            const toDelete = await turso.execute({
+                sql: 'SELECT * FROM authorized_users WHERE id = ? LIMIT 1',
+                args: [id]
+            });
             await turso.execute({
                 sql: 'DELETE FROM authorized_users WHERE id = ?',
                 args: [id]
             });
+            if (toDelete.rows[0]) {
+                await syncClaimSafely(mapDbUserRow(toDelete.rows[0]).firebaseUid, null);
+            }
             return res.status(200).json({ deleted: true, id });
         }
 

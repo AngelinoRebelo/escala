@@ -1,4 +1,6 @@
+import { isClaimsSyncEnabled, syncRoleClaim } from '../../lib/firebase-claims.js';
 import {
+    FIREBASE_PROJECT_ID,
     extractBearerToken,
     getServerTursoClient,
     readJsonBody,
@@ -36,8 +38,25 @@ export default async function handler(req, res) {
             }
         }
 
+        // Mantém o perfil no token do Firebase para as regras do Firestore.
+        let claimsUpdated = false;
+        if (isClaimsSyncEnabled()) {
+            try {
+                claimsUpdated = await syncRoleClaim({
+                    uid: verified.uid,
+                    projectId: FIREBASE_PROJECT_ID,
+                    currentRole: verified.role,
+                    desiredRole: authInfo.authorized ? authInfo.role : null
+                });
+            } catch (err) {
+                console.error('Erro ao sincronizar perfil no Firebase:', err);
+            }
+        }
+
         return res.status(200).json({
             ...authInfo,
+            claimsSync: isClaimsSyncEnabled(),
+            claimsUpdated,
             uid: verified.uid,
             email: verified.email
         });
